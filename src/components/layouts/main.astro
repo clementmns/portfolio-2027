@@ -1,0 +1,160 @@
+---
+import "@/styles/global.css"
+import { Font } from "astro:assets"
+import { ClientRouter } from "astro:transitions"
+import Header from "@/components/layouts/header.astro"
+import Footer from "@/components/layouts/footer.astro"
+import { LOCALES, defaultLocale, useTranslations, type Locale } from "@/i18n"
+import messages from "@/i18n/messages/layout.json"
+import { THEME_COLOR } from "@/styles/theme"
+
+interface Props {
+  lang: Locale
+  title?: string
+  description?: string
+  noindex?: boolean // 404: kept out of search, no canonical or language twins
+}
+
+const {
+  lang,
+  title = "Clément Omnès",
+  description = "Personal portfolio of Clément Omnès, a software engineer student.",
+  noindex = false,
+} = Astro.props
+
+const t = useTranslations(lang, messages)
+
+// Same page in every locale: /en/about -> /fr/about
+const pathSuffix = Astro.url.pathname.replace(/^\/[^/]+/, "")
+const alternates = (Object.keys(LOCALES) as Locale[]).map((locale) => ({
+  locale,
+  href: new URL(`/${locale}${pathSuffix}`, Astro.site ?? Astro.url).href,
+}))
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href
+// Share image, one per locale (public/og/, 1200x630). Crawlers need an absolute URL
+const ogImage = new URL(`/og/${lang}.png`, Astro.site ?? Astro.url).href
+
+// Open Graph wants language_TERRITORY
+const OG_LOCALES: Record<Locale, string> = { en: "en_US", fr: "fr_FR" }
+---
+
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <!-- Link previews (LinkedIn, Slack, X…). X reads og:* when twitter:* is missing -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Clément Omnès" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {!noindex && <meta property="og:url" content={canonical} />}
+    <meta property="og:locale" content={OG_LOCALES[lang]} />
+    {
+      (Object.keys(OG_LOCALES) as Locale[])
+        .filter((locale) => locale !== lang)
+        .map((locale) => <meta property="og:locale:alternate" content={OG_LOCALES[locale]} />)
+    }
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={t("ogImageAlt")} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {
+      !noindex && (
+        <>
+          {alternates.map(({ locale, href }) => <link rel="alternate" hreflang={locale} href={href} />)}
+          <link
+            rel="alternate"
+            hreflang="x-default"
+            href={alternates.find(({ locale }) => locale === defaultLocale)?.href}
+          />
+        </>
+      )
+    }
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="/favicon.svg"
+      media="(prefers-color-scheme: light)"
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="/favicon-dark.svg"
+      media="(prefers-color-scheme: dark)"
+    />
+    <!-- iOS home screen and bookmarks (Safari ignores SVG icons there) -->
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <Font cssVariable="--font-google-sans" preload />
+    <Font cssVariable="--font-literata" preload />
+    <Font cssVariable="--font-geist-mono" preload />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="theme-color"
+      id="theme-color-light"
+      media="(prefers-color-scheme: light)"
+      content={THEME_COLOR.light}
+    />
+    <meta
+      name="theme-color"
+      id="theme-color-dark"
+      media="(prefers-color-scheme: dark)"
+      content={THEME_COLOR.dark}
+    />
+    <!-- Inline + blocking so the theme is applied before first paint (no flash) -->
+    <script is:inline define:vars={{ THEME_COLOR }}>
+      window.applyTheme = (theme) => {
+        const prefersDark = matchMedia("(prefers-color-scheme: dark)").matches
+        const isDark = theme === "dark" || (theme === "system" && prefersDark)
+        const root = document.documentElement
+        root.classList.toggle("dark", isDark)
+        root.dataset.theme = theme
+        // Forced theme: both theme-color metas use its color; system: one per media
+        document.getElementById("theme-color-light").content =
+          THEME_COLOR[theme === "system" ? "light" : theme]
+        document.getElementById("theme-color-dark").content =
+          THEME_COLOR[theme === "system" ? "dark" : theme]
+      }
+      const storedTheme = () => {
+        const stored = localStorage.getItem("theme")
+        return stored === "light" || stored === "dark" ? stored : "system"
+      }
+      window.applyTheme(storedTheme())
+      // ClientRouter replaces <html> attributes on each navigation: re-apply
+      document.addEventListener("astro:after-swap", () =>
+        window.applyTheme(storedTheme())
+      )
+    </script>
+    <ClientRouter />
+    <!-- Page-specific head tags (structured data on the home page) -->
+    <slot name="head" />
+  </head>
+  <body>
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-paper focus:px-3 focus:py-2"
+    >
+      {t("skipToMain")}
+    </a>
+    <!-- Content fades into the paper color as it scrolls under the top edge
+         (the header sits above it, so it is never faded) -->
+    <div
+      aria-hidden="true"
+      class="pointer-events-none fixed inset-x-0 top-0 z-20 h-[calc(64px+env(safe-area-inset-top,0px))] bg-linear-to-b from-paper to-transparent"
+    ></div>
+    <Header lang={lang} />
+    <div class="mx-auto max-w-[550px] px-6 pt-12 pb-18 max-[520px]:pt-8">
+      <main id="main-content">
+        <slot />
+      </main>
+      <Footer lang={lang} />
+    </div>
+    <script>
+      import "@/scripts/draw-in"
+      import "@/scripts/visits"
+    </script>
+  </body>
+</html>

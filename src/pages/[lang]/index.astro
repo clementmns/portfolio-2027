@@ -1,0 +1,222 @@
+---
+import { FileFilled, GithubFilled, LinkedinFilled, MailFilled } from "@/lib/icons";
+import { Image } from "astro:assets";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import MainLayout from "@/components/layouts/main.astro";
+import Circled from "@/components/pencil/circled.astro";
+import Link from "@/components/pencil/link.astro";
+import Section from "@/components/pencil/section.astro";
+import ContributionGraph from "@/components/ui/contribution-graph.astro";
+import AboutLink from "@/components/ui/about-link.astro";
+import ExperienceList from "@/components/ui/experience-list.astro";
+import IconLink from "@/components/ui/icon-link.astro";
+import Meteor from "@/components/ui/meteor.astro";
+import PreviewLink from "@/components/ui/preview-link.astro";
+import ProjectList from "@/components/ui/project-list.astro";
+import cesiLogo from "@/assets/previews/cesi-logo.png";
+import r3mscoreImage from "@/assets/previews/r3mscore.jpg";
+import r3mscoreLogo from "@/assets/previews/r3mscore-logo.svg";
+import linkedinBanner from "@/assets/previews/linkedin-banner.jpg";
+import me from "@/assets/me.jpg";
+import { contact } from "@/data/contact";
+import { LOCALES, useTranslations, type Locale } from "@/i18n";
+import messages from "@/i18n/messages/home.json";
+import seoMessages from "@/i18n/messages/seo.json";
+import { getContributions } from "@/lib/github";
+import { getProjects } from "@/lib/projects";
+
+export function getStaticPaths() {
+    return Object.keys(LOCALES).map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Locale;
+const t = useTranslations(lang, messages);
+const seo = useTranslations(lang, seoMessages);
+const featured = (await getProjects(lang)).filter((p) => p.data.featured);
+const contributions = await getContributions("clementmns");
+
+// Structured data (schema.org): tells search engines who the site is about and
+// which profiles are the same person (sameAs). WebSite gives the site its name
+// in results instead of the bare domain.
+const home = new URL(`/${lang}/`, Astro.site).href;
+const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+        {
+            "@type": "WebSite",
+            "@id": new URL("/#website", Astro.site).href,
+            name: "Clément Omnès",
+            url: home,
+            inLanguage: lang,
+        },
+        {
+            "@type": "Person",
+            "@id": new URL("/#person", Astro.site).href,
+            name: "Clément Omnès",
+            url: home,
+            image: new URL(me.src, Astro.site).href,
+            jobTitle: seo("jobTitle"),
+            email: contact.email.replace("mailto:", ""),
+            worksFor: {
+                "@type": "Organization",
+                name: "R3mScore",
+                url: "https://r3mscore.com",
+            },
+            affiliation: {
+                "@type": "EducationalOrganization",
+                name: "CESI",
+                url: "https://www.cesi.fr",
+            },
+            sameAs: [contact.github, contact.linkedin],
+        },
+    ],
+};
+---
+
+<MainLayout
+    lang={lang}
+    title={seo("home.title")}
+    description={seo("home.description")}
+>
+    <script
+        slot="head"
+        type="application/ld+json"
+        is:inline
+        set:html={JSON.stringify(structuredData)}
+    />
+    <!-- Meteor: at the right end of the name line, centered on it (the padding keeps
+       the text clear of it); 2px pixels, 3px on wide screens -->
+    <div class="relative pr-20 lg:pr-28" data-enter>
+        <div class="pointer-events-none absolute -top-5 right-0 size-16 lg:-top-9 lg:size-24">
+            <Meteor />
+        </div>
+        <h1 class="m-0 text-[16px] font-medium text-ink">{t("title")}</h1>
+        <p class="mt-[3px] mb-0 text-muted">{t("headline")}</p>
+    </div>
+
+    <div class="mt-7 [&_p]:mt-0 [&_p]:mb-4" data-enter>
+        <!-- What a recruiter must see first: the internship, its dates circled -->
+        <p>
+            {t("intro.search", {
+                dates: <Circled>{t("intro.dates")}</Circled>,
+            })}
+        </p>
+        <p>
+            {t("intro.lead", {
+                cesi: (
+                    <PreviewLink
+                        href="https://www.cesi.fr"
+                        name="CESI"
+                        description={t("previews.cesi")}
+                        logo={cesiLogo}
+                    />
+                ),
+                r3mscore: (
+                    <PreviewLink
+                        href="https://r3mscore.com"
+                        name="R3mScore"
+                        description={t("previews.r3mscore")}
+                        image={r3mscoreImage}
+                        logo={r3mscoreLogo}
+                    />
+                ),
+            })}
+        </p>
+        <p>
+            {t("intro.contact", {
+                // Each contact link has its mark just before the word
+                github: (
+                    <IconLink icon={GithubFilled} size={14}>
+                        {contributions ? (
+                            <PreviewLink
+                                href={contact.github}
+                                name="GitHub"
+                                class="w-[264px] p-3 pb-2.5"
+                            >
+                                <Fragment slot="card">
+                                    <ContributionGraph
+                                        contributions={contributions}
+                                    />
+                                    <span class="mt-2 block text-[13.5px] leading-[18px] text-muted">
+                                        {t("previews.github").replace(
+                                            "{count}",
+                                            contributions.total.toLocaleString(
+                                                lang,
+                                            ),
+                                        )}
+                                    </span>
+                                </Fragment>
+                            </PreviewLink>
+                        ) : (
+                            <Link href={contact.github} arrow={false}>
+                                GitHub
+                            </Link>
+                        )}
+                    </IconLink>
+                ),
+                linkedin: (
+                    <IconLink icon={LinkedinFilled} size={14}>
+                        <PreviewLink
+                            href={contact.linkedin}
+                            name="LinkedIn"
+                            class="w-64 overflow-hidden pb-3"
+                        >
+                            <Fragment slot="card">
+                                <Image
+                                    src={linkedinBanner}
+                                    alt=""
+                                    widths={[256, 512]}
+                                    sizes="256px"
+                                    class="block aspect-[4/1] h-auto w-full object-cover"
+                                />
+                                <Image
+                                    src={me}
+                                    alt=""
+                                    width={144}
+                                    class="relative -mt-9 ml-3 block size-[72px] rounded-full border-4 border-card object-cover"
+                                />
+                                <span class="mx-3.5 mt-1.5 block font-medium">
+                                    Clément Omnès
+                                </span>
+                                <span class="mx-3.5 block text-[13.5px] leading-[18px] text-muted">
+                                    {t("subtitle")}
+                                </span>
+                            </Fragment>
+                        </PreviewLink>
+                    </IconLink>
+                ),
+                // New tab: a PDF, not a page the client router can swap in
+                resume: (
+                    <IconLink icon={FileFilled} size={14}>
+                        <Link
+                            href="/clement-omnes-resume.pdf"
+                            target="_blank"
+                            rel="noopener"
+                        >
+                            {t("intro.resume")}
+                        </Link>
+                    </IconLink>
+                ),
+                hello: (
+                    <IconLink icon={MailFilled} size={15}>
+                        <Link href={contact.email}>{t("intro.hello")}</Link>
+                    </IconLink>
+                ),
+            })}
+        </p>
+        <AboutLink lang={lang} />
+    </div>
+
+    <Section title={t("experience")} enter>
+        <ExperienceList lang={lang} />
+    </Section>
+
+    <Section title={t("projects")} enter>
+        <ProjectList lang={lang} projects={featured} enter />
+        <p class="mt-4 mb-0" data-enter>
+            <Link href={getRelativeLocaleUrl(lang, "/projects")}>
+                {t("allProjects")}
+            </Link>
+        </p>
+    </Section>
+</MainLayout>

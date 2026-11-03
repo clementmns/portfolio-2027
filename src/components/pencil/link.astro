@@ -1,0 +1,21 @@
+---
+// Every clickable link gets the handwritten underline (and nothing else does).
+// Links to other sites end with ↗ (pages of this site and mailto: don't);
+// `arrow={false}` leaves it out (preview links: their card shows the site).
+import { ArrowUpRight01Icon } from "@hugeicons/core-free-icons"
+import type { HTMLAttributes } from "astro/types"
+import Underline from "@/components/pencil/underline.astro"
+import Icon from "@/components/ui/icon.astro"
+
+type Props = HTMLAttributes<"a"> & { arrow?: boolean }
+
+const { class: className, arrow = true, ...rest } = Astro.props
+const content = await Astro.slots.render("default")
+const external = arrow && String(rest.href ?? "").startsWith("http")
+---
+
+<a class:list={["pl", className]} {...rest}
+  ><Fragment set:html={content} />{
+    external && <Icon icon={ArrowUpRight01Icon} size={12} inline class="ml-0.5 text-muted" />
+  }<Underline /></a
+>

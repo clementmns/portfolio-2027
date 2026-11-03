@@ -1,0 +1,92 @@
+---
+title: R3mScore
+order: 1
+meta: Internship, then apprenticeship · 2024 — now
+lede: R3mScore makes online survey software for market research. I’ve worked there for two and a half years, on the React frontend, the Java backend and the documentation.
+overview:
+  - { key: Role, value: Apprentice software engineer }
+  - { key: Team, value: "Two-person R&D team, with the CTO" }
+  - { key: Period, value: "Internship in April 2024, apprenticeship since September 2024" }
+  - { key: Stack, value: "Java, Spring, React, React Router, MySQL, Elasticsearch, Redis" }
+  - { key: Scope, value: "Survey builder, AI, Digital persona, reporting, Word import, documentation" }
+  - { key: Hosting, value: Clever Cloud }
+  - { key: Setup, value: Fully remote }
+links:
+  - { label: Site, href: "https://r3mscore.com" }
+---
+
+I joined R3mScore in April 2024 for an internship, with a few Java exercises to get to grips with the code. I stayed on as an apprentice from September, and since then I’ve worked on almost every part of the app.
+
+The frontend is React with React Router, and the backend is Java with Spring. Most technical decisions get made on the backend, and that’s where I’ve learned the most.
+
+## The survey editor
+
+A survey looks simple, but the editor handles item batteries, clickable areas on images, sliders, NPS scales, conditions, loops and media, and all of it has to work in several languages and on mobile.
+
+<Note note="options that collide">
+
+Most of the bugs I fixed didn’t come from one broken feature, but from two features that didn’t get along. A duplicated form lost its images, an NPS scale showed up in the wrong order but only on mobile, a slider slid under the next button. I learned to <Mark>test combinations, not just each feature on its own</Mark>.
+
+</Note>
+
+## Generative AI in the app
+
+A market research study often has hundreds of open-ended answers, and reading and sorting them by hand takes days. I designed and built a tool that hands that job to a language model. It groups the verbatims into themes and suggests a coding frame, which the team can then correct.
+
+AI is also used during the survey itself. When a respondent gives an open answer that’s too vague, the app generates a follow-up question asking them to be more specific, the way an interviewer would.
+
+<Note note="everything around the model">
+
+Calling an LLM API takes an afternoon, but making the feature usable took a lot longer. We needed structured responses we could actually work with, hence JSON schemas, and long-running jobs launched asynchronously so they didn’t block the app. We also had to translate prompts, handle access rights and build screens to fix whatever the model got wrong.
+
+</Note>
+
+I also added Mistral alongside OpenAI and tried out a model running locally. Since the app doesn’t depend on any one model, we can switch the day another one does better or costs less.
+
+## The digital persona
+
+In early 2026, I built a proof of concept for a conversational agent, with its chat interface, its history and conversation storage. The idea was to be able to talk to a customer segment as if it were a person, to test an idea before running a real study.
+
+That POC became the digital persona feature, and I followed it all the way through. Personas are organised in Virtual Boards, where you can ask several personas the same question at once to compare their answers, summarise a conversation or export it.
+
+<Note note="from prototype to feature">
+
+The POC only had to show the idea was worth pursuing. The feature had to hold up under real use, with several conversations running in parallel, duplication rights and feedback from the team at every step. Going from one to the other is what took the most work.
+
+</Note>
+
+## My thesis on background jobs
+
+The app’s long-running work, like AI analyses, exports and analytics calculations, runs in the background. It goes through a queue built in-house on top of Redis and read by Java agents. For my technical thesis at CESI, I studied this system to find out whether it should be replaced, and with what.
+
+I started from twenty months of production logs, which I analysed with a script that rebuilds each run. They showed several problems. An agent removes a task from the queue as soon as it reads it, so if the agent stops halfway through, the task is lost and nobody knows. The queue also shares the Redis instance used for the cache, and on the day the cache hit its memory limit, some tasks were reported as started when they had never been queued.
+
+<Note note="not a capacity problem">
+
+The finding that surprised me most was about waiting. The agents were busy less than 2% of the time, yet 13.5% of tasks still had to wait, because a job of a few seconds could end up behind one that ran for hours in the same queue. Adding agents wouldn’t have changed anything, and the real fix was to separate short tasks from long ones.
+
+</Note>
+
+I then compared Redis Streams, Kafka and RabbitMQ on a weighted grid. I recommended RabbitMQ, because acknowledgements, publisher confirms, a dead-letter queue and a monitoring UI come built in, whereas with the other two we would have had to build and maintain them ourselves. Kafka was stronger on some points, but running a cluster in production wasn’t realistic for an R&D team of two.
+
+The recommendation hasn’t been tested on a benchmark yet. That’s the next step before a migration, which would move one family of tasks at a time.
+
+## Weighting and statistics
+
+Survey results have to be right to be any use. Respondents often come in through panels, and I connected the app to several of them. But a sample rarely looks like the population being studied, with too many young people or not enough managers, for instance. Weighting fixes that gap by giving each respondent more or less weight.
+
+I worked on raking, which adjusts those weights one criterion at a time until the sample matches every target at once, and then on significance levels and exports. It’s the part closest to statistics, and the one where <Mark>a calculation error doesn’t show up on screen</Mark>.
+
+## Word import and export
+
+Teams have always written their surveys in Word, and retyping them into the app wasted their time. So I built an import from Word. The first version worked, then the feedback came in about conditions, loops, references and all the cases nobody had thought of. After that came the export in the other direction.
+
+That project taught me my work doesn’t stop when a feature works on my machine. It keeps going as long as the people who use it every day still have feedback.
+
+## Documentation
+
+I also look after the documentation. I first wrote the user manual, then a full online documentation site, which I update after every major feature. We work fully remote, so nobody can drop by a colleague’s desk to ask how something works, and that makes documentation matter all the more.
+
+## What I took from it
+
+Two and a half years on the same product taught me things a school project can’t. I have to live with my own code months later, and fix a bug in production without breaking what’s around it. I’m also building for users who are my colleagues, since the internal teams use the app every day and don’t hold back about what’s wrong.

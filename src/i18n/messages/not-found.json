@@ -1,0 +1,12 @@
+{
+  "en": {
+    "title": "Page not found",
+    "text": "This page doesn’t exist, or it has moved.",
+    "home": "Back to home"
+  },
+  "fr": {
+    "title": "Page introuvable",
+    "text": "Cette page n’existe pas, ou elle a été déplacée.",
+    "home": "Retour à l’accueil"
+  }
+}

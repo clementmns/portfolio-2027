@@ -1,0 +1,109 @@
+---
+import type { ImageMetadata } from "astro"
+import MainLayout from "@/components/layouts/main.astro"
+import Computer from "@/components/pencil/computer.astro"
+import Kora from "@/components/pencil/kora.astro"
+import PageTitle from "@/components/ui/page-title.astro"
+import StoryFigure from "@/components/ui/story-figure.astro"
+// Évreux cathedral, Félix Potuit, public domain (Wikimedia Commons)
+import evreux from "@/assets/about/evreux.jpg"
+import reunionHike from "@/assets/about/reunion-hike.jpg"
+import semiMarathon from "@/assets/about/semi-marathon.jpg"
+import { LOCALES, useTranslations, type Locale } from "@/i18n"
+import messages from "@/i18n/messages/about.json"
+import seoMessages from "@/i18n/messages/seo.json"
+
+export function getStaticPaths() {
+  return Object.keys(LOCALES).map((lang) => ({ params: { lang } }))
+}
+
+const lang = Astro.params.lang as Locale
+const t = useTranslations(lang, messages)
+const seo = useTranslations(lang, seoMessages)
+
+type Figure = {
+  caption: keyof (typeof messages)["en"]["illustrations"]
+  side: "left" | "right"
+  image?: ImageMetadata // photo (placeholder while missing)
+  Sketch?: typeof Kora | typeof Computer // or a pencil drawing
+  tilt?: number
+}
+type Paragraph = {
+  key: keyof (typeof messages)["en"]["story"]
+  figures: Figure[] // one per side at most
+}
+
+// Photos for places and moments, pencil sketches for objects.
+// A photo spans two rows, so the next paragraph's figure goes on the other side.
+const story: Paragraph[] = [
+  {
+    key: "origin",
+    figures: [
+      { caption: "evreux", side: "left", image: evreux, tilt: -3 },
+      { caption: "computer", side: "right", Sketch: Computer },
+    ],
+  },
+  { key: "curious", figures: [] },
+  { key: "taste", figures: [{ caption: "semi", side: "left", image: semiMarathon, tilt: -2 }] },
+  { key: "offline", figures: [{ caption: "hiking", side: "right", image: reunionHike, tilt: 2 }] },
+  { key: "music", figures: [{ caption: "kora", side: "left", Sketch: Kora }] },
+]
+
+// "**word**" in the messages: odd segments are bold
+const segments = (text: string) => text.split(/\*\*(.+?)\*\*/)
+---
+
+<MainLayout
+  lang={lang}
+  title={`${t("title")} · Clément Omnès`}
+  description={seo("about.description")}
+>
+  <PageTitle lang={lang} title={t("title")} />
+
+  <!-- Wide screens: one grid (left gutter, text, right gutter) breaking out of the
+       550px column. Paragraph n sits in row n; its illustration spans rows n and n+1,
+       so it hangs beside the next paragraph instead of pushing the text down
+       (sides alternate, so two illustrations never share a gutter cell).
+       Smaller screens: each illustration sits under its paragraph, on its side. -->
+  <div
+    class="mt-[30px] flex flex-col gap-8 lg:-mx-[160px] lg:grid lg:grid-cols-[120px_1fr_120px] lg:items-start lg:gap-x-10"
+  >
+    {
+      story.map(({ key, figures }, i) => (
+        <Fragment>
+          <p class="m-0 lg:col-start-2 lg:row-start-(--row)" style={`--row: ${i + 1}`}>
+            {segments(t(`story.${key}`)).map((text, i) =>
+              i % 2 ? <strong class="font-semibold">{text}</strong> : text
+            )}
+          </p>
+          {/* small screens: the paragraph's figures share one row under it */}
+          <div class="flex items-start lg:contents">
+          {figures.map((figure) => (
+            <div
+              class:list={[
+                "lg:row-start-(--row) lg:self-start lg:pt-1",
+                // sketches are short and stay beside their paragraph
+                !figure.Sketch && "lg:row-span-2",
+                figure.side === "left" ? "lg:col-start-1" : "ml-auto lg:col-start-3 lg:ml-0",
+              ]}
+              style={`--row: ${i + 1}`}
+            >
+              {figure.Sketch ? (
+                <StoryFigure caption={t(`illustrations.${figure.caption}`)}>
+                  <figure.Sketch />
+                </StoryFigure>
+              ) : (
+                <StoryFigure
+                  caption={t(`illustrations.${figure.caption}`)}
+                  image={figure.image}
+                  tilt={figure.tilt}
+                />
+              )}
+            </div>
+          ))}
+          </div>
+        </Fragment>
+      ))
+    }
+  </div>
+</MainLayout>

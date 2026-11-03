@@ -1,0 +1,41 @@
+---
+import { LanguageSquareIcon } from "@hugeicons/core-free-icons"
+import Icon from "@/components/ui/icon.astro"
+import { LOCALES, type Locale } from "@/i18n"
+
+interface Props {
+  lang: Locale
+}
+
+const { lang } = Astro.props
+const locales = Object.keys(LOCALES) as Locale[]
+const next = locales[(locales.indexOf(lang) + 1) % locales.length]
+// Same page in the next locale: /en/about -> /fr/about
+const href = Astro.url.pathname.replace(/^\/[^/]+/, `/${next}`)
+---
+
+<!-- A real link (not a button): works without JS. Shows the current language
+     (like the theme button shows the current theme); screen readers and the
+     tooltip get the target language, named in that language. -->
+<a
+  href={href}
+  hreflang={next}
+  lang={next}
+  title={LOCALES[next]}
+  class="flex items-center gap-1.5 text-muted transition-[color,scale] hover:text-ink active:scale-[0.94]"
+  data-lang-selector
+>
+  <Icon icon={LanguageSquareIcon} size={16} />
+  <span aria-hidden="true">{lang.toUpperCase()}</span>
+  <span class="sr-only">{LOCALES[next]}</span>
+</a>
+
+<script>
+  import { navigate } from "astro:transitions/client"
+  import { onShortcut } from "@/lib/shortcut"
+
+  onShortcut("L", () => {
+    const link = document.querySelector<HTMLAnchorElement>("[data-lang-selector]")
+    if (link) navigate(link.href)
+  })
+</script>

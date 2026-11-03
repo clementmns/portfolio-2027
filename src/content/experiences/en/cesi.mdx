@@ -1,0 +1,48 @@
+---
+title: CESI
+order: 2
+meta: Computer science engineering, work-study · 2025 — 2028
+lede: CESI’s computer science engineering degree, as an apprentice at R3mScore. I’m in my second year, learning the foundations under the products I build.
+overview:
+  - { key: Degree, value: Computer science engineering (CTI-accredited) }
+  - { key: Pace, value: Work-study at R3mScore }
+  - { key: Current, value: Second year of three }
+  - { key: Period, value: 2025 — 2028 }
+links:
+  - { label: Site, href: "https://www.cesi.fr" }
+projects:
+  - en/breezy
+  - en/xanadu-si
+  - en/easysave
+  - en/tsp-resolver
+---
+
+After my bachelor’s, I could build a web product end to end, but I was missing deeper foundations in algorithms, systems, networks and architecture. So I went on to CESI’s engineering degree, still as an apprentice, so I could stay at R3mScore.
+
+## Problem-based learning
+
+At CESI, there are few lectures. You start from a concrete problem, do your own research, split the work, and the course comes afterwards to put words on what you found.
+
+At first it threw me, because I wasn’t used to working that way. Then I realised it was roughly what I was already doing at work, where <Mark>you often have to dig up the answer yourself before anyone explains it</Mark>.
+
+## The projects
+
+Courses are organised in blocks of a few weeks on a single subject, and each block ends with a group project of three to five people. Those projects are what took me beyond web development.
+
+[Breezy](/en/projects/breezy/) is a Twitter-style social network split into <Circle>six microservices</Circle>, which talk over gRPC and RabbitMQ, with all the monitoring in Grafana.
+
+[Xanadu](/en/projects/xanadu-si/) has nothing to do with the web. We designed the network infrastructure of a made-up sixty-person company, with six VLANs, a DMZ, a remote site over MPLS and 3-2-1 backups, then built part of it on a Proxmox server.
+
+[EasySave](/en/projects/easysave/) is a C# backup tool with parallel jobs and file encryption, and the [TSP resolver](/en/projects/tsp-resolver/) compares eight algorithms on a delivery route problem. That’s exactly the kind of algorithms and systems work I came for.
+
+## What Breezy taught me
+
+<Note note="the cost of microservices">
+
+With six microservices in four weeks, we spent a lot of time on communication between services. Every network call can fail, every service has its own database, and without traces you lose track of what’s going on. That’s partly why [Pathpipe](/en/projects/pathpipe/) sticks to <Mark>an API, a frontend and some workers</Mark>. I’d rather split things up the day the load calls for it.
+
+</Note>
+
+## What’s next
+
+This year brings the international mobility period, with at least twelve weeks abroad. I’m looking for it right now, and that’s partly why I made this portfolio. Next year, I’ll pick an option and do my final-year project. The goal of the degree is to come out able to run a project from start to finish, from the technical side to the team and the budget.

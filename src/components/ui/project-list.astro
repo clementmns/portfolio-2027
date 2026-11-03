@@ -1,0 +1,151 @@
+---
+// Projects as a plain index: name -> + language, lede, links (GitHub links get
+// the GitHub mark). The whole row opens the project page (see .row-link), the
+// links stay clickable above it.
+// With a mouse, hovering a row shows its screenshot next to the cursor
+// (rows without a screenshot show nothing).
+import type { CollectionEntry } from "astro:content"
+import { Image } from "astro:assets"
+import { getRelativeLocaleUrl } from "astro:i18n"
+import { ArrowRight01Icon } from "@hugeicons/core-free-icons"
+import { GithubFilled } from "@/lib/icons"
+import Link from "@/components/pencil/link.astro"
+import Icon from "@/components/ui/icon.astro"
+import type { Locale } from "@/i18n"
+import { projectSlug } from "@/lib/projects"
+
+interface Props {
+  lang: Locale
+  projects: CollectionEntry<"projects">[]
+  enter?: boolean // rows arrive one by one (home page only, see draw-in.ts)
+}
+
+const { lang, projects, enter = false } = Astro.props
+---
+
+<ul class="list-focus m-0 mt-1.5 list-none p-0" data-project-list data-enter={enter || undefined}>
+  {
+    projects.map((project) => {
+      const slug = projectSlug(project)
+      const href = getRelativeLocaleUrl(lang, `/projects/${slug}`)
+      const { title, language, lede, links, shot } = project.data
+      return (
+        <li class="group relative border-b border-line py-4">
+          <div class="flex items-baseline justify-between gap-4">
+            <a
+              href={href}
+              class="row-link ptitle-vt"
+              transition:name={`ptitle-${slug}`}
+              transition:animate="initial"
+            >
+              {title}
+              <Icon icon={ArrowRight01Icon} size={14} inline class="row-arrow" />
+            </a>
+            <span class="whitespace-nowrap text-muted">{language}</span>
+          </div>
+          <p class="m-0 mt-1 text-muted">{lede}</p>
+          {links.length > 0 && (
+            <p class="m-0 mt-1.5 flex gap-4">
+              {links.map((link) => (
+                <span class="relative z-10 whitespace-nowrap">
+                  {link.href.includes("github.com") && (
+                    <Icon icon={GithubFilled} size={14} inline class="mr-1 text-ink" />
+                  )}
+                  <Link href={link.href}>{link.label}</Link>
+                </span>
+              ))}
+            </p>
+          )}
+          {shot?.image && (
+            <span class="preview" aria-hidden="true">
+              <Image src={shot.image} alt="" width={480} class="block size-full object-cover object-top" />
+            </span>
+          )}
+        </li>
+      )
+    })
+  }
+</ul>
+
+<style>
+  /* Follows the cursor (--x/--y set by the script below); mouse only */
+  .preview {
+    display: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .preview {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 40;
+      display: block;
+      width: 240px;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      border-radius: 8px;
+      background: var(--card);
+      box-shadow: var(--raised-hover);
+      pointer-events: none;
+      translate: calc(var(--x, 0px) + 24px) calc(var(--y, 0px) - 50%);
+      rotate: -3deg;
+      scale: 0.9;
+      opacity: 0;
+      transition:
+        opacity 0.2s ease,
+        scale 0.4s var(--ease-out-expo),
+        rotate 0.4s var(--ease-out-expo);
+    }
+    li:hover > .preview {
+      rotate: 0deg;
+      scale: 1;
+      opacity: 1;
+    }
+  }
+</style>
+
+<script>
+  // The preview trails the cursor a little (eased each frame) instead of
+  // sticking to it; reduced motion: it sticks.
+  function init() {
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches
+    document.querySelectorAll<HTMLElement>("[data-project-list]").forEach((list) => {
+      let x = 0
+      let y = 0
+      let targetX = 0
+      let targetY = 0
+      let frame = 0
+
+      const render = () => {
+        list.style.setProperty("--x", `${x}px`)
+        list.style.setProperty("--y", `${y}px`)
+      }
+      const step = () => {
+        x += (targetX - x) * 0.2
+        y += (targetY - y) * 0.2
+        render()
+        const moving = Math.abs(targetX - x) > 0.5 || Math.abs(targetY - y) > 0.5
+        frame = moving ? requestAnimationFrame(step) : 0
+      }
+
+      // Enter: jump to the cursor so the preview doesn't fly in from afar
+      list.addEventListener("pointerenter", (event) => {
+        x = targetX = event.clientX
+        y = targetY = event.clientY
+        render()
+      })
+      list.addEventListener("pointermove", (event) => {
+        targetX = event.clientX
+        targetY = event.clientY
+        if (still) {
+          x = targetX
+          y = targetY
+          render()
+        } else if (!frame) {
+          frame = requestAnimationFrame(step)
+        }
+      })
+    })
+  }
+
+  document.addEventListener("astro:page-load", init)
+</script>

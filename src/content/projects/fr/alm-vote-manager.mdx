@@ -1,0 +1,61 @@
+---
+title: ALM Vote Manager
+order: 5
+language: TypeScript
+meta: Projet associatif · TypeScript, Next.js
+lede: Une application pour élire le meilleur joueur du match au club de basket d’Évreux. Les spectateurs scannent un QR code dans la salle, s’inscrivent et votent depuis leur téléphone.
+overview:
+  - { key: Contexte, value: "Projet associatif pour l’ALM Évreux Basket" }
+  - { key: Rôle, value: "Conception, développement et mise en ligne" }
+  - { key: Équipe, value: "Seul, pendant l’été 2024" }
+  - { key: Utilisation, value: "Une dizaine de matchs, 180 votants" }
+  - { key: Stack, value: "TypeScript, Next.js, MySQL, Drizzle, Lucia" }
+  - { key: Hébergement, value: "Clever Cloud, données gardées en France" }
+---
+
+L’ALM est le club de basket d’Évreux, ma ville. À chaque match à domicile, le public élit le meilleur joueur de la soirée, le MVP. Le club faisait voter à main levée ou sur papier, ce qui prenait du temps et rendait le décompte approximatif. J’ai fait cette application pour que <Mark>chaque spectateur puisse voter depuis son téléphone</Mark>, sans rien installer. Elle a servi pendant une dizaine de matchs, et 180 spectateurs ont voté au total.
+
+## Un soir de match
+
+La page d’accueil affiche un QR code, pensée pour être projetée sur un écran dans la salle. Les spectateurs le scannent, remplissent un court formulaire d’inscription, puis arrivent sur la liste des joueurs. Les blessés n’y apparaissent pas, et un appui suffit pour voter. Entre le scan et le vote, il faut moins d’une minute.
+
+Côté club, un administrateur ouvre le vote au bon moment, suit les résultats, puis le ferme. L’écran affiche alors le podium avec le MVP mis en avant.
+
+<Diagram
+  slug="alm-vote-manager"
+  lang="fr"
+  label="Schéma d’architecture d’ALM Vote Manager"
+  caption="Une seule application Next.js sert les spectateurs et les administrateurs, avec une base MySQL hébergée en France."
+/>
+
+## Deux façons de se connecter
+
+Les administrateurs et les spectateurs n’ont pas les mêmes besoins, donc ils ne se connectent pas de la même manière.
+
+Les administrateurs ont un compte avec un mot de passe haché en Argon2, et leurs sessions sont gérées par Lucia et stockées en base. Je peux donc révoquer une session à tout moment si un accès doit être coupé.
+
+<Note note="une session qui dure le temps d’un match">
+
+Les spectateurs, eux, ne créent pas de mot de passe. Après l’inscription, ils reçoivent un JWT signé, valable cinq heures, ce qui couvre le match et la remise du prix. Personne n’a besoin de le révoquer, il expire tout seul. Les deux systèmes sont séparés, et un jeton de spectateur ne donne accès à aucune page d’administration.
+
+</Note>
+
+## Compter les votes
+
+Un vote est une simple ligne ajoutée en base, avec le joueur, le match et l’heure. Les résultats sont calculés à la lecture en comptant les lignes par joueur. Pendant les quelques minutes où tout le monde vote en même temps, la base ne fait donc que des insertions, et aucun vote n’en bloque un autre.
+
+Le tableau de bord ne se met pas à jour en temps réel. L’administrateur appuie sur un bouton pour recharger les résultats. J’ai hésité à utiliser des WebSockets, mais <Circle>un seul administrateur</Circle> regarde ces chiffres et décide quand fermer le vote, donc une requête à la demande suffisait et il n’y avait aucune connexion à maintenir.
+
+À la fermeture, le nom du MVP et le nombre de votes sont enregistrés directement sur le match. Cette donnée est dupliquée volontairement, pour que l’historique des matchs s’affiche sans recompter tous les votes.
+
+## Les données des spectateurs
+
+L’inscription demande un nom, et éventuellement un email et un téléphone, que le club peut ensuite consulter dans un onglet dédié. Ce sont des données personnelles, donc le RGPD s’applique. Elles sont chiffrées en AES-256 avant d’être enregistrées, et elles ne sont déchiffrées qu’à l’affichage pour les administrateurs.
+
+L’application est hébergée chez Clever Cloud, avec sa base MySQL, parce que c’est un hébergeur français et que les données restent en France.
+
+## Avec du recul
+
+La limite d’un vote par match repose sur un cookie. C’était suffisant pour un vote de ce genre, mais un spectateur qui ouvre une navigation privée peut voter une deuxième fois. Aujourd’hui, je rattacherais le vote au spectateur inscrit, avec une contrainte d’unicité en base sur le couple spectateur et match.
+
+J’ajouterais aussi une mise à jour automatique des résultats côté public, pour que l’écran de la salle montre le décompte pendant le vote. Ce serait plus vivant, et le bouton de rafraîchissement resterait pour l’administrateur.

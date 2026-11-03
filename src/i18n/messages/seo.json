@@ -1,0 +1,28 @@
+{
+  "en": {
+    "jobTitle": "Software engineer",
+    "home": {
+      "title": "Clément Omnès · Software engineer",
+      "description": "Software engineering student at CESI and apprentice at R3mScore, where I build with Java and React. Here you’ll find my projects and my background."
+    },
+    "about": {
+      "description": "How a Minecraft server got me into software, what I like about the job, and what I do away from the screen."
+    },
+    "projects": {
+      "description": "School and personal projects, from a microservices social network to a job tracker in production, each with a write-up of how it works."
+    }
+  },
+  "fr": {
+    "jobTitle": "Ingénieur logiciel",
+    "home": {
+      "title": "Clément Omnès · Ingénieur logiciel",
+      "description": "Étudiant ingénieur en informatique au CESI et alternant chez R3mScore, où je développe en Java et React. Vous trouverez ici mes projets et mon parcours."
+    },
+    "about": {
+      "description": "Comment un serveur Minecraft m’a mené à l’informatique, ce qui me plaît dans ce métier et ce que je fais loin des écrans."
+    },
+    "projects": {
+      "description": "Mes projets d’école et personnels, d’un réseau social en microservices à un suivi de candidatures en production, avec pour chacun son fonctionnement."
+    }
+  }
+}

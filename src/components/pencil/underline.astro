@@ -1,0 +1,21 @@
+---
+// Pencil stroke under a clickable element (styled by .pl in global.css).
+// A new random stroke on every render (build time here, the site is static).
+// The same stroke is drawn twice: grey pencil, then a colored copy that sweeps
+// over it on hover. Stretched to the element width (preserveAspectRatio="none").
+import { scribble } from "@/lib/pencil"
+
+const d = scribble(Math.random, 100, 3, 1)
+---
+
+<svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true">
+  <path d={d} fill="none" stroke="var(--pencil)" stroke-width="1.6" stroke-linecap="round"></path>
+  <path
+    class="ink"
+    d={d}
+    pathLength="1"
+    fill="none"
+    stroke="var(--pen)"
+    stroke-width="2"
+    stroke-linecap="round"></path>
+</svg>

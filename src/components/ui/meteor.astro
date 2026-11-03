@@ -1,0 +1,123 @@
+---
+// The favicon's pixel meteor, large and in color: a round head and a tail that
+// thins out with ordered (Bayer 4x4) dithering. Built once at build time on a
+// GRID x GRID canvas; colors go from a hot core to a violet tail end.
+// Motion: a slow drift along its path, the tail pixels twinkle, a few sparkles.
+const GRID = 32
+const BAYER = [
+  [0, 8, 2, 10],
+  [12, 4, 14, 6],
+  [3, 11, 1, 9],
+  [15, 7, 13, 5],
+]
+const head = { x: 10, y: 22 }
+const tail = { x: 30.5, y: 1.5 }
+const RADIUS = 6.5
+const CORE = 2.6 // brighter center of the head
+const TAPER = 0.7 // tail width at its end, relative to the head
+const RAMP = 1.3 // >1: the tail stays solid a bit before thinning
+
+// Color bands, from the head to the end of the tail
+const COLORS = ["#ffd166", "#ff9f43", "#ff6b6b", "#c56cf0", "#7c5cff"]
+
+const length = Math.hypot(tail.x - head.x, tail.y - head.y)
+const ux = (tail.x - head.x) / length
+const uy = (tail.y - head.y) / length
+
+const core: string[] = []
+const bands: string[][] = COLORS.map(() => [])
+let tailCount = 0
+for (let y = 0; y < GRID; y++) {
+  for (let x = 0; x < GRID; x++) {
+    const px = x + 0.5
+    const py = y + 0.5
+    const r = Math.hypot(px - head.x, py - head.y)
+    const t = ((px - head.x) * ux + (py - head.y) * uy) / length // 0 head -> 1 tail end
+    const off = Math.abs((px - head.x) * uy - (py - head.y) * ux) // distance from the axis
+
+    let density = 0
+    if (r <= RADIUS) density = 1
+    else if (t > 0 && t <= 1 && off <= RADIUS * (1 - TAPER * t)) density = Math.min(1, (1 - t) * RAMP)
+    if ((BAYER[y % 4][x % 4] + 0.5) / 16 >= density) continue
+
+    const pixel = `M${x} ${y}h1v1h-1z`
+    if (r <= CORE) core.push(pixel)
+    else if (r <= RADIUS) bands[0].push(pixel)
+    else {
+      // Tail pixels: band by distance, and every third one twinkles
+      const band = Math.min(COLORS.length - 1, 1 + Math.floor(t * (COLORS.length - 1)))
+      bands[band].push(tailCount++ % 3 === 0 ? `T${pixel}` : pixel)
+    }
+  }
+}
+
+// Steady pixels and twinkling ones (marked "T") as separate paths per band
+const paths = bands.flatMap((pixels, i) => [
+  { d: pixels.filter((p) => !p.startsWith("T")).join(""), color: COLORS[i], twinkle: false },
+  { d: pixels.filter((p) => p.startsWith("T")).map((p) => p.slice(1)).join(""), color: COLORS[i], twinkle: true },
+])
+
+// Small plus-shaped sparkles around the meteor (x, y, delay)
+const sparkles = [
+  [3, 6, 0],
+  [22, 27, 1.2],
+  [27, 15, 2.1],
+]
+---
+
+<svg
+  viewBox={`0 0 ${GRID} ${GRID}`}
+  shape-rendering="crispEdges"
+  aria-hidden="true"
+  class="meteor block size-full overflow-visible"
+>
+  <g class="drift">
+    {paths.map(({ d, color, twinkle }, i) => d && <path d={d} fill={color} class:list={[twinkle && "twinkle"]} style={`--i: ${i}`} />)}
+    <path d={core.join("")} fill="#fff4cf" />
+  </g>
+  {
+    sparkles.map(([x, y, delay]) => (
+      <path
+        class="sparkle"
+        d={`M${x} ${y - 1}h1v1h-1zM${x - 1} ${y}h3v1h-3zM${x} ${y + 1}h1v1h-1z`}
+        fill="#ffd166"
+        style={`animation-delay: ${delay}s`}
+      />
+    ))
+  }
+</svg>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    /* Slow back-and-forth along its path (up-right, then back) */
+    .drift {
+      animation: drift 6s ease-in-out infinite;
+    }
+    .twinkle {
+      animation: twinkle 1.8s steps(2, jump-none) infinite;
+      animation-delay: calc(var(--i) * -0.35s);
+    }
+    .sparkle {
+      animation: sparkle 3.2s steps(4, jump-none) infinite;
+    }
+  }
+  @keyframes drift {
+    50% {
+      translate: 1.5px -1.5px;
+    }
+  }
+  @keyframes twinkle {
+    50% {
+      opacity: 0.25;
+    }
+  }
+  @keyframes sparkle {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    40% {
+      opacity: 1;
+    }
+  }
+</style>

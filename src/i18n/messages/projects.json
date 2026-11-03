@@ -1,0 +1,26 @@
+{
+  "en": {
+    "title": "Projects",
+    "overview": "overview",
+    "built": "how it’s built",
+    "does": "what it does",
+    "links": "Links",
+    "toc": "On this page",
+    "previous": "Previous:",
+    "next": "Next:",
+    "glance": "at a glance",
+    "related": "Projects"
+  },
+  "fr": {
+    "title": "Projets",
+    "overview": "aperçu",
+    "built": "comment c’est construit",
+    "does": "ce que ça fait",
+    "links": "Liens",
+    "toc": "Sur cette page",
+    "previous": "Précédent :",
+    "next": "Suivant :",
+    "glance": "en bref",
+    "related": "Projets"
+  }
+}

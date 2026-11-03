@@ -1,0 +1,32 @@
+---
+// Small kora (West African harp) drawn in pencil
+import { jitter, ring, rng, round } from "@/lib/pencil"
+
+interface Props {
+  class?: string
+  label?: string
+  seed?: number
+}
+
+const { class: className, label, seed = 99 } = Astro.props
+const r = rng(seed)
+const body = ring(r, 9, 21, 7.5, 0.6)
+const neck = `M${round(9 + jitter(r, 0.3))} 27 Q 15 14, ${round(22 + jitter(r, 0.4))} 2`
+const strings = [
+  [11, 24, 19, 7],
+  [12, 26, 20.5, 6],
+  [8, 25, 18, 8.5],
+].map(([x1, y1, x2, y2]) => `M${x1} ${y1} L${round(x2 + jitter(r, 0.3))} ${y2}`)
+---
+
+<svg
+  class:list={["block overflow-visible", className]}
+  viewBox="0 0 26 30"
+  {...label ? { role: "img", "aria-label": label } : { "aria-hidden": "true" }}
+>
+  <g fill="none" stroke="var(--muted)" stroke-linecap="round" stroke-linejoin="round">
+    <path d={body} stroke-width="1"></path>
+    <path d={neck} stroke-width="1"></path>
+    {strings.map((d) => <path d={d} stroke-width="0.6" />)}
+  </g>
+</svg>

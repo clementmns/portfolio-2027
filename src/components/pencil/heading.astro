@@ -1,0 +1,35 @@
+---
+// Serif italic title with a pencil rule that draws in on scroll.
+// Used by Section, and as the h2 of MDX write-ups (where MDX passes the id).
+import { line, rng, seedOf } from "@/lib/pencil"
+
+interface Props {
+  id?: string
+  seed?: string // same seed, same rule
+}
+
+const { id, seed = id ?? "" } = Astro.props
+const rule = line(rng(seedOf(seed)), 300, 3, 1.2)
+---
+
+<h2
+  id={id}
+  class="rule relative m-0 pb-3 font-serif text-[21px] leading-none font-normal tracking-[-0.01em] italic"
+>
+  <slot />
+  <svg
+    class="absolute -bottom-[3px] left-0 h-1.5 w-full overflow-visible"
+    viewBox="0 0 300 6"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+  >
+    <path
+      class="rl"
+      d={rule}
+      pathLength="1"
+      fill="none"
+      stroke="var(--pencil)"
+      stroke-width="1.1"
+      stroke-linecap="round"></path>
+  </svg>
+</h2>

@@ -1,0 +1,48 @@
+---
+title: CESI
+order: 2
+meta: Cycle ingénieur informatique en alternance · 2025 — 2028
+lede: Le cycle ingénieur informatique du CESI, en alternance chez R3mScore. Je suis en deuxième année, et c’est là que j’apprends ce qu’il y a sous les produits que je construis.
+overview:
+  - { key: Formation, value: Cycle ingénieur informatique (diplôme CTI) }
+  - { key: Rythme, value: Alternance chez R3mScore }
+  - { key: En cours, value: Deuxième année sur trois }
+  - { key: Période, value: 2025 — 2028 }
+links:
+  - { label: Site, href: "https://www.cesi.fr" }
+projects:
+  - fr/breezy
+  - fr/xanadu-si
+  - fr/easysave
+  - fr/tsp-resolver
+---
+
+Après mon BUT, je savais construire un produit web de bout en bout, mais il me manquait des bases plus profondes en algorithmique, en systèmes, en réseaux et en architecture. J’ai donc continué en cycle ingénieur au CESI, toujours en alternance, pour rester chez R3mScore.
+
+## L’apprentissage par problèmes
+
+Au CESI, il y a peu de cours magistraux. On part d’un problème concret, on fait des recherches, on se répartit le travail, et le cours vient ensuite mettre des mots sur ce qu’on a trouvé.
+
+Au début, ça m’a dérouté, parce que je n’avais pas l’habitude de travailler comme ça. Puis je me suis rendu compte que c’était à peu près ce que je faisais déjà en entreprise, où <Mark>il faut souvent chercher la réponse soi-même avant que quelqu’un l’explique</Mark>.
+
+## Les projets
+
+Les cours sont organisés en blocs de quelques semaines sur un même sujet, et chaque bloc se termine par un projet en groupe de trois à cinq personnes. Ce sont ces projets qui m’ont fait sortir du développement web.
+
+[Breezy](/fr/projects/breezy/) est un réseau social du type Twitter découpé en <Circle>six microservices</Circle>, qui communiquent en gRPC et par RabbitMQ, avec toute la supervision dans Grafana.
+
+[Xanadu](/fr/projects/xanadu-si/) n’a rien à voir avec le web. On a conçu l’infrastructure réseau d’une entreprise fictive de soixante personnes, avec six VLAN, une DMZ, un site distant relié en MPLS et des sauvegardes 3-2-1, puis on en a monté une partie sur un serveur Proxmox.
+
+[EasySave](/fr/projects/easysave/) est un logiciel de sauvegarde en C#, avec des sauvegardes en parallèle et le chiffrement des fichiers, et le [résolveur TSP](/fr/projects/tsp-resolver/) compare huit algorithmes sur un problème de tournée de livraison. C’est justement le genre d’algorithmique et de systèmes que j’étais venu chercher.
+
+## Ce que Breezy m’a appris
+
+<Note note="le coût des microservices">
+
+Avec six microservices en quatre semaines, on a passé beaucoup de temps sur la communication entre services. Chaque appel réseau peut échouer, chaque service a sa propre base, et sans traces, on ne comprend plus ce qui se passe. C’est en partie pour ça que [Pathpipe](/fr/projects/pathpipe/) reste <Mark>une API, un front et des workers</Mark>. Je préfère découper le jour où la charge le demande.
+
+</Note>
+
+## La suite
+
+Cette année, il y a la mobilité internationale, avec au moins douze semaines à l’étranger. Je la cherche en ce moment, et c’est en partie pour ça que j’ai fait ce portfolio. L’an prochain, je choisirai une option et je ferai mon projet de fin d’études. L’objectif du cycle est d’en sortir capable de mener un projet de bout en bout, de la technique jusqu’à l’équipe et au budget.

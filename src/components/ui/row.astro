@@ -1,0 +1,32 @@
+---
+// One line of a 3-column list: grey label | title + grey detail | right value.
+// `meta` drops the right column (project fact sheets).
+interface Props {
+  label: string
+  hideLabel?: boolean // keep alignment but don't repeat the label
+  meta?: boolean
+}
+
+const { label, hideLabel = false, meta = false } = Astro.props
+---
+
+<li
+  class:list={[
+    "grid gap-3 border-b border-line py-2.5 max-[520px]:gap-2.5",
+    meta
+      ? "grid-cols-[120px_1fr] max-[520px]:grid-cols-[96px_1fr]"
+      : "grid-cols-[120px_1fr_auto] max-[520px]:grid-cols-[96px_1fr_auto]",
+  ]}
+>
+  <span class:list={["whitespace-nowrap text-muted", { invisible: hideLabel }]}>
+    {label}
+  </span>
+  <span><slot /></span>
+  {
+    !meta && (
+      <span class="text-right text-muted tabular-nums">
+        <slot name="right" />
+      </span>
+    )
+  }
+</li>

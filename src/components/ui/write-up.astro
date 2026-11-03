@@ -1,0 +1,49 @@
+---
+// Body of an MDX write-up: the story in "##" sections (slot), then the facts
+// ("at a glance"). Its table of contents is sectionsOf(headings) + glanceItem.
+import Section from "@/components/pencil/section.astro"
+import Overview from "@/components/ui/overview.astro"
+import { useTranslations, type Locale } from "@/i18n"
+import messages from "@/i18n/messages/projects.json"
+
+interface Props {
+  lang: Locale
+  overview: { key: string; value: string }[]
+  links: { label: string; href: string }[]
+  related?: { title: string; href: string }[] // see overview.astro
+}
+
+const { lang, overview, links, related } = Astro.props
+const t = useTranslations(lang, messages)
+---
+
+<div class="write-up [&_p]:mt-0 [&_p]:mb-4 [&>h2]:mt-13 [&>h2]:mb-5 [&>h2]:scroll-mt-24">
+  <slot />
+</div>
+<Section title={t("glance")} id="overview">
+  <Overview
+    rows={overview}
+    links={links}
+    linksLabel={t("links")}
+    related={related}
+    relatedLabel={t("related")}
+  />
+</Section>
+
+<style>
+  @reference "@/styles/global.css";
+
+  @layer components {
+    /* Markdown tables in write-ups: hairline rows, scrolls sideways on phones */
+    .write-up :global(table) {
+      @apply mt-6 mb-8 block w-full overflow-x-auto text-[14px] tabular-nums;
+      border-collapse: collapse;
+    }
+    .write-up :global(:is(th, td)) {
+      @apply border-b border-line py-2 pr-4 text-left align-top;
+    }
+    .write-up :global(th) {
+      @apply font-normal text-muted;
+    }
+  }
+</style>

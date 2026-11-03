@@ -1,0 +1,45 @@
+---
+// Key/value facts about a project or an experience (status, team, stack…),
+// then related projects as tags and external links
+import Link from "@/components/pencil/link.astro"
+import Row from "@/components/ui/row.astro"
+
+interface Props {
+  rows: { key: string; value: string }[]
+  links: { label: string; href: string }[]
+  linksLabel: string
+  related?: { title: string; href: string }[]
+  relatedLabel?: string
+}
+
+const { rows, links, linksLabel, related = [], relatedLabel = "" } = Astro.props
+---
+
+<ul class="m-0 mt-1.5 list-none p-0">
+  {rows.map(({ key, value }) => <Row label={key} meta>{value}</Row>)}
+  {
+    related.length > 0 && (
+      <Row label={relatedLabel} meta>
+        <span class="flex flex-wrap gap-1.5">
+          {related.map(({ title, href }) => (
+            <a
+              href={href}
+              class="rounded-full border border-line px-2.5 py-0.5 text-[13px] text-ink no-underline transition-colors duration-150 hover:border-ink/40"
+            >
+              {title}
+            </a>
+          ))}
+        </span>
+      </Row>
+    )
+  }
+  {
+    links.length > 0 && (
+      <Row label={linksLabel} meta>
+        <span class="flex flex-wrap gap-x-[18px]">
+          {links.map(({ label, href }) => <Link href={href}>{label}</Link>)}
+        </span>
+      </Row>
+    )
+  }
+</ul>

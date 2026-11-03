@@ -1,0 +1,73 @@
+---
+title: Infrastructure XANADU
+order: 6
+language: Réseau
+meta: Projet CESI · Réseau et systèmes
+lede: L’infrastructure d’une entreprise fictive de soixante personnes, conçue à trois en quatre semaines puis montée en partie sur un serveur Proxmox.
+shot:
+  image: ../../../assets/projects/xanadu-atlantis.png
+  alt: Schéma réseau logique du site Atlantis, découpé en VLAN derrière pfSense
+  caption: Le réseau logique du siège Atlantis.
+overview:
+  - { key: Contexte, value: "Projet CESI" }
+  - { key: Rôle, value: "Active Directory, Proxmox et VPN" }
+  - { key: Équipe, value: "Trois personnes, quatre semaines" }
+  - { key: Stack, value: "pfSense, Active Directory, Windows Server, Proxmox, Zabbix, Docker, Linux" }
+---
+
+import backup from "../../../assets/projects/xanadu-backup.png"
+
+Xanadu est une entreprise inventée pour le projet. Elle compte soixante personnes réparties entre un service RH, une équipe de développement, des administrateurs réseau et quelques services métier. Son siège s’appelle Atlantis, et elle a un laboratoire à Springfield. Le cahier des charges fixait le nombre d’utilisateurs, l’ERP à héberger, le site distant et un délai de reprise de quatre heures pour les services critiques. On devait concevoir tout le système d’information, le décrire dans un dossier, puis en monter une partie pour montrer que ça marche.
+
+J’ai surtout travaillé sur l’Active Directory et sur le serveur Proxmox, où j’ai aussi mis en place un tunnel VPN pour qu’on puisse y accéder depuis chez nous. Le dossier, on l’a rédigé à plusieurs.
+
+## Le découpage du réseau
+
+Le siège est découpé en six VLAN, pour les utilisateurs, les commerciaux, les serveurs, l’administration, les imprimantes et les sauvegardes. Chacun a son propre sous-réseau, et tout le trafic d’un VLAN à l’autre passe par pfSense, qui bloque tout ce qu’on n’a pas autorisé explicitement.
+
+Les commerciaux ont leur VLAN parce qu’ils se connectent souvent à des Wi-Fi qu’on ne contrôle pas. Si l’un de leurs portables est compromis, l’attaquant reste coincé dans ce VLAN et n’atteint pas les serveurs. Les imprimantes sont isolées pour une raison proche, puisque leur firmware est rarement mis à jour et qu’elles n’ont pas d’antivirus.
+
+Le front et le back de l’ERP sont dans une DMZ, parce qu’ils doivent être joignables depuis l’extérieur. La base PostgreSQL reste dans le VLAN des serveurs, et <Mark>la seule règle entre la DMZ et ce VLAN ouvre le port de la base</Mark>. Quelqu’un qui prendrait la main sur l’ERP ne pourrait donc pas rebondir vers les autres serveurs.
+
+<Diagram
+  slug="xanadu-si"
+  lang="fr"
+  label="Schéma réseau de XANADU"
+  caption="Tout le trafic entre VLAN passe par pfSense, qui refuse par défaut. Le NAS de sauvegarde n’est joignable que par le serveur de sauvegarde."
+/>
+
+## Le laboratoire de Springfield
+
+Springfield est relié au siège par un lien MPLS. On l’a préféré à un VPN par internet parce que les gens du labo utilisent l’ERP hébergé à Atlantis, et qu’avec une latence qui varie, l’application deviendrait vite pénible. Le labo reprend le même découpage en VLAN que le siège, sur sa propre plage d’adresses, pour que les règles du pare-feu restent les mêmes d’un site à l’autre.
+
+Pour l’authentification, Springfield a un contrôleur de domaine en lecture seule (RODC). Les gens du labo se connectent sans passer par le lien MPLS, donc ils peuvent continuer à travailler s’il tombe. Et comme un RODC ne stocke pas les mots de passe des comptes administrateurs, voler le serveur sur place ne donne pas accès au domaine.
+
+## L’Active Directory
+
+C’était ma partie principale. Le siège a deux contrôleurs de domaine qui se répliquent entre eux, pour que tout le monde puisse ouvrir une session même si l’un des deux tombe.
+
+Chaque service a son unité d’organisation (OU), et son référent informatique n’a des droits que sur celle-là. Le référent RH peut créer un compte ou réinitialiser un mot de passe dans l’OU RH, mais il ne peut rien toucher ailleurs. Les règles de sécurité communes passent par des GPO appliquées aux OU, avec des mots de passe de douze caractères minimum, le verrouillage de session après dix minutes et le blocage des clés USB.
+
+On a aussi écrit des scripts PowerShell pour les tâches d’administration courantes. Celui qui crée les comptes place directement l’utilisateur dans la bonne OU. À la main, une faute de frappe suffit pour qu’un nouvel arrivant récupère les mauvaises GPO dès son premier jour.
+
+## Les sauvegardes
+
+Ce qui inquiétait le plus le directeur de Xanadu, c’était un rançongiciel qui chiffrerait tout le système. On a donc suivi la règle 3-2-1. Les données de production restent sur les serveurs, une copie part sur un NAS au siège, et une autre est envoyée la nuit vers un NAS à Springfield par le lien MPLS, ainsi que vers un stockage cloud chiffré.
+
+Le NAS du siège a son propre VLAN, et seul le serveur de sauvegarde peut y écrire. <Mark>Un rançongiciel qui se propage au siège ne peut donc pas atteindre toutes les copies à la fois.</Mark>
+
+<Shot
+  image={backup}
+  alt="Schéma des flux de sauvegarde entre Atlantis, Springfield et le cloud"
+  caption="Au siège, tout passe par le serveur de sauvegarde, qui écrit sur le NAS local. La copie part ensuite vers Springfield et vers le cloud."
+/>
+
+Pour tenir les quatre heures de reprise, la base de l’ERP est sauvegardée toutes les heures en journée, avec une sauvegarde complète chaque nuit. Les postes de travail ne sont pas sauvegardés. Une GPO redirige les documents et le bureau vers le serveur de fichiers, qui est couvert par les sauvegardes, donc un portable en panne se remplace sans rien perdre.
+
+## La maquette sur Proxmox
+
+Tout ça est d’abord décrit dans le dossier, mais on en a aussi monté une partie sur un serveur Proxmox, avec pfSense comme passerelle et pare-feu. On y a installé deux Windows Server avec l’Active Directory, pour montrer que la réplication fonctionne. Une machine cliente nous servait à nous connecter avec des comptes de différents services, pour vérifier que chacun avait les bons droits et les bonnes GPO. À côté, il y avait un serveur de stockage, une VM Debian qui faisait tourner l’ERP dans Docker et une VM Zabbix pour la supervision.
+
+## Avec du recul
+
+Si je refaisais le projet, je comparerais l’Active Directory à une solution open source, comme Samba AD ou FreeIPA, avant de le choisir. Pour une entreprise de soixante personnes, les licences Windows Server pèsent dans le budget, et sur la maquette, les VM Windows étaient lourdes à installer et à faire tourner sur notre serveur Proxmox. L’Active Directory a l’avantage d’être très répandu, donc facile à reprendre pour un nouvel administrateur, et c’est peut-être lui qui l’emporterait quand même, mais je voudrais que ce choix se fasse en tenant compte de son coût.

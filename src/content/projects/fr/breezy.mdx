@@ -1,0 +1,66 @@
+---
+title: Breezy
+order: 2
+featured: true
+language: TypeScript
+link: { label: code, href: "https://github.com/x-breezy/breezy" }
+meta: Projet CESI · TypeScript, Node.js, Next.js
+lede: Un réseau social du type Twitter découpé en six microservices, réalisé à quatre pendant quatre semaines pour un cours du CESI.
+overview:
+  - { key: Contexte, value: "Projet CESI, cours d’applications distribuées" }
+  - { key: Rôle, value: "Chef de projet, développeur et déploiement" }
+  - { key: Équipe, value: "Quatre personnes, quatre semaines" }
+  - { key: Stack, value: "TypeScript, Node.js, Next.js, gRPC, RabbitMQ, PostgreSQL, MongoDB, Redis" }
+  - { key: Ops, value: "Nginx, Docker, Prometheus, Grafana, Loki, OpenTelemetry, Jaeger" }
+links:
+  - { label: Voir le code, href: "https://github.com/x-breezy/breezy" }
+---
+
+Au CESI, les cours sont organisés en blocs de quelques semaines sur un même sujet, et chaque bloc se termine par le rendu d’un projet en groupe. Breezy est le projet du bloc sur les applications distribuées, qui a duré quatre semaines. On devait faire un réseau social du type Twitter, avec des posts, des abonnements, des likes, des messages privés et des notifications en temps réel, le tout découpé en microservices.
+
+J’étais chef de projet. En plus de coordonner l’équipe, j’ai développé l’authentification, les profils, le fil d’actualité et les notifications push, et je me suis occupé du déploiement.
+
+## Le découpage en services
+
+On a fait six services, un pour l’authentification, un pour les profils, et les autres pour les posts, les médias, les messages et les notifications. Chaque service a sa propre base de données, et les autres n’y accèdent jamais directement. Ils passent par son API.
+
+Le sujet nous imposait d’utiliser à la fois PostgreSQL et MongoDB, donc il a fallu décider quelle base irait où. On a mis PostgreSQL partout où on avait besoin de relations, donc pour l’authentification et les profils, puisque les abonnements relient des utilisateurs entre eux. Les posts, les messages et les médias sont sur MongoDB, parce que son schéma est beaucoup plus souple et qu’il tient mieux les gros volumes de données.
+
+<Diagram
+  slug="breezy"
+  lang="fr"
+  label="Schéma d’architecture de Breezy"
+  caption="Six services Node.js, chacun avec sa base, derrière une passerelle Nginx. Les mises à jour en direct repartent vers le client par WebSocket, SSE ou Web Push."
+/>
+
+## La communication entre services
+
+Pour chaque échange entre deux services, il a fallu décider si celui qui appelle avait besoin d’une réponse tout de suite ou non.
+
+Quand c’est le cas, on passe par gRPC. Par exemple, pour afficher le fil d’un utilisateur, le service des posts doit savoir qui cet utilisateur suit. Il le demande donc au service des profils et attend la réponse avant de continuer.
+
+<Note note="gRPC quand on attend une réponse, RabbitMQ sinon">
+
+Pour tout le reste, on passe par RabbitMQ. Quand quelqu’un like un post, le service des posts publie un événement et continue sans attendre. Le service des notifications lit cet événement et envoie la notification, par email, en direct ou en Web Push. Si le service des notifications plante, le reste de l’application continue de marcher, et les événements restent dans la file jusqu’à ce qu’il redémarre.
+
+</Note>
+
+## La passerelle
+
+Toutes les requêtes arrivent sur une passerelle Nginx. Pour les routes protégées, Nginx demande d’abord au service d’authentification si le token est valide. Si c’est bon, il transmet la requête au bon service avec le rôle de l’utilisateur dans un en-tête. <Mark>Les services n’ont donc pas à refaire la vérification chacun de leur côté.</Mark>
+
+On a aussi mis une limite de débit plus basse sur la connexion et l’inscription que sur le reste de l’API, pour limiter les tentatives de force brute.
+
+En préparant la mise en production, on s’est aperçus que le port de RabbitMQ était accessible depuis l’extérieur, à cause d’une erreur dans la configuration Docker. On l’a corrigé, mais je pense qu’on ne l’aurait pas remarqué sans déployer.
+
+## Logs, métriques et traces
+
+Avec six services, quand quelque chose ne marchait pas, on ne savait pas toujours lequel était en cause. On a donc mis en place OpenTelemetry pour suivre chaque requête d’un service à l’autre. Dans Jaeger, on voit le chemin qu’a pris une requête et le temps passé dans chaque service. Les logs partent dans Loki, les métriques dans Prometheus, et on consulte le tout dans Grafana.
+
+La mise en place nous a pris du temps. Avant ça, pour trouver l’origine d’un bug, il fallait lire les logs de chaque service un par un.
+
+## Avec du recul
+
+Pour un projet de cette taille, je pense que les microservices nous ont coûté plus qu’ils ne nous ont apporté. On a passé beaucoup de temps sur la communication entre services, le déploiement et le monitoring, et moins sur les fonctionnalités. C’était le but du cours, donc je ne le regrette pas, et j’ai beaucoup appris.
+
+Mais si je devais refaire une application de ce genre pour de vrai, je commencerais par <Mark>un seul back-end découpé en modules</Mark>, et je ne sortirais un service à part que si un besoin précis le justifie. C’est l’approche que j’ai prise pour [Pathpipe](/fr/projects/pathpipe/).

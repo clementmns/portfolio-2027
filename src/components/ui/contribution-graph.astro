@@ -1,0 +1,56 @@
+---
+// GitHub-style grid of the last weeks: one column per week, one row per weekday.
+// Cells pop in column by column when the parent card gets [data-open].
+import type { Contributions } from "@/lib/github"
+
+interface Props {
+  contributions: Contributions
+  weeks?: number
+}
+
+const { contributions, weeks = 20 } = Astro.props
+const CELL = 10
+const STEP = 13
+const first = contributions.weeks - weeks
+const days = contributions.days.filter((day) => day.week >= first)
+const OPACITY = [0.09, 0.3, 0.5, 0.75, 1] // level 0: faint grey (ink), then --pen
+---
+
+<svg
+  viewBox={`0 0 ${weeks * STEP - (STEP - CELL)} ${7 * STEP - (STEP - CELL)}`}
+  class="contrib block h-auto w-full"
+>
+  {
+    days.map(({ week, weekday, level }) => (
+      <rect
+        x={(week - first) * STEP}
+        y={weekday * STEP}
+        width={CELL}
+        height={CELL}
+        rx="2.5"
+        fill={level === 0 ? "var(--ink)" : "var(--pen)"}
+        fill-opacity={OPACITY[level]}
+        style={`--col: ${week - first}`}
+      />
+    ))
+  }
+</svg>
+
+<style>
+  .contrib rect {
+    opacity: 0;
+    scale: 0.4;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      opacity 0.1s ease,
+      scale 0.1s ease;
+  }
+  :global([data-open]) .contrib rect {
+    opacity: 1;
+    scale: 1;
+    transition:
+      opacity 0.2s ease calc(var(--col) * 8ms),
+      scale 0.3s var(--ease-out-expo) calc(var(--col) * 8ms);
+  }
+</style>

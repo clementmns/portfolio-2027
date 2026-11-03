@@ -1,0 +1,132 @@
+---
+title: Pathpipe
+order: 1
+featured: true
+language: TypeScript
+link: { label: site, href: "https://pathpipe.app" }
+meta: En production · TypeScript, NestJS, Next.js
+lede: Un outil de suivi de candidatures pour développeurs, en production. La nuit, il récupère les offres publiées sur huit ATS, les classe selon votre profil et vous envoie par email celles qui correspondent vraiment.
+shot:
+  image: ../../../assets/projects/pathpipe.jpg
+  alt: Tableau de bord de Pathpipe avec le nombre de candidatures, les offres du jour et l’activité de la semaine
+  caption: Le tableau de bord de pathpipe.app.
+overview:
+  - { key: Statut, value: En production }
+  - { key: Volume, value: "Plus de 200 000 offres ouvertes, publiées par plus de 5 200 entreprises" }
+  - { key: Équipe, value: "Seul, avec Pierre Gueroult sur l’authentification" }
+  - { key: Stack, value: "TypeScript, NestJS, Next.js, PostgreSQL, Redis, BullMQ, TypeORM" }
+  - { key: Infra, value: "Turborepo, Docker, GitHub Actions, Dokploy" }
+  - { key: ATS, value: "Greenhouse, Lever, Ashby, Workday, Teamtailor, Personio, Recruitee, Workable" }
+links:
+  - { label: Voir le site, href: "https://pathpipe.app" }
+---
+
+import kanban from "../../../assets/projects/pathpipe/kanban.jpg"
+import table from "../../../assets/projects/pathpipe/table.jpg"
+import onboarding from "../../../assets/projects/pathpipe/onboarding.jpg"
+import forYou from "../../../assets/projects/pathpipe/for-you.jpg"
+import profileWhere from "../../../assets/projects/pathpipe/profile-where.jpg"
+
+{/* Visuals: a <Shot> without image or video shows a striped placeholder with its alt.
+    Add image={…} (imported from src/assets) or video="/projects/pathpipe/….mp4" (public/). */}
+
+Je cherche un stage pour l’été prochain, et une bonne partie du travail consiste à savoir où j’en suis avec chaque offre. À quelles entreprises j’ai postulé, lesquelles n’ont pas encore répondu, lesquelles je peux oublier.
+
+J’ai commencé avec un fichier Excel, qui n’a pas tenu plus d’une semaine. J’ai essayé Obsidian puis Notion. Ce sont de très bons outils, mais ils ne sont pas pensés pour des candidatures, qui ont un statut, une entreprise et une réponse qu’on attend. Comme je sais développer, <Mark>j’ai fait l’outil qui me manquait</Mark>, d’abord pour moi, puis pour d’autres. J’ai développé l’authentification avec Pierre Gueroult, et tout le reste moi-même.
+
+## Suivre ses candidatures sans tableur
+
+Chaque candidature a une entreprise, un statut et une priorité. Pathpipe les range dans un kanban avec une colonne par statut, ce qui permet de voir d’un coup d’œil où en est chacune.
+
+<Shot image={kanban} alt="Kanban des candidatures, avec cinq offres dans la colonne Wishlist puis les colonnes Applied, Interview et Offer" />
+
+Quand il y en a trop pour tenir à l’écran, on passe à la vue tableau. On peut aussi donner à chaque candidature un tier, S, A ou B. C’est une priorité que je choisis moi-même, pas un score calculé.
+
+<Shot image={table} alt="Vue tableau des candidatures avec l’entreprise, le poste, le lieu, le statut et le tier" />
+
+Si une candidature reste sans réponse au-delà d’un délai que je règle moi-même, elle passe en « ghosted ». Je n’ai plus besoin de me demander s’il faut relancer ou laisser tomber.
+
+## Trouver les offres automatiquement
+
+Pour suivre des candidatures, il faut d’abord trouver des offres, et je n’avais pas envie de passer mes soirées sur LinkedIn. Pathpipe va donc les chercher tout seul.
+
+Pour ça, il doit savoir ce que je cherche. L’onboarding demande seulement le poste, la séniorité, le type de contrat, le lieu ou le télétravail, et un CV si on veut. Le reste du profil peut se compléter plus tard.
+
+<Shot
+  image={onboarding}
+  alt="Onboarding de Pathpipe, avec les domaines, le niveau et le contrat à gauche et un aperçu du profil en direct à droite"
+  caption="L’aperçu du profil se met à jour à chaque choix."
+/>
+
+Dès qu’une offre arrive, Pathpipe la classe par domaine et par séniorité à partir de son titre. Les offres sont donc triées selon le métier qu’on cherche, et pas selon la présence d’un mot-clé.
+
+<Note note="un score sans chiffre">
+
+Chaque offre reçoit ensuite un score de correspondance sur 100, mais je ne l’affiche jamais sous forme de chiffre, parce qu’<Mark>un 73 ne veut rien dire</Mark> pour la personne qui le lit. L’interface montre plutôt une catégorie et, pour chaque critère, ce qui correspond et ce qui ne correspond pas.
+
+</Note>
+
+<Shot
+  image={forYou}
+  alt="Page For you, avec la liste des offres du jour à gauche et à droite la fiche d’une offre avec le détail de la correspondance par critère"
+  caption="Le rôle, le niveau, le lieu et le contrat ont chacun leur indicateur."
+/>
+
+Seuls le contrat et le lieu peuvent être éliminatoires. Si je cherche un stage, un CDI ne remontera jamais dans mes alertes. Quand j’écarte une offre, je peux dire pourquoi, et Pathpipe me propose alors d’ajuster mon profil, sans jamais le modifier sans mon accord.
+
+<Shot
+  image={profileWhere}
+  alt="Réglages de lieu du profil, avec le mode de travail, les pays et les interrupteurs « I would move for the right job » et « Dealbreaker »"
+  caption="Un interrupteur rend le lieu éliminatoire, sauf si je suis prêt à déménager."
+/>
+
+Les alertes par email n’envoient que les offres les mieux classées.
+
+## Récupérer les offres sans se faire bloquer
+
+<Note note="uniquement des API publiques">
+
+La première version lisait directement les pages carrières des entreprises. Elle cherchait d’abord des données structurées en JSON-LD, puis analysait le HTML, et lançait un navigateur headless en dernier recours. Ça fonctionnait, mais chaque page lue de cette façon exposait à un défi anti-bot, à des limites de débit et à un risque de bannissement de l’IP. <Mark>J’ai fini par tout supprimer.</Mark> Aujourd’hui, Pathpipe ne lit plus que les API JSON publiques de <Circle>huit ATS</Circle>. Une entreprise qui n’a pas d’API publique n’est pas couverte, et c’est un choix assumé.
+
+</Note>
+
+<Note note="une limite par éditeur">
+
+Beaucoup d’ATS donnent un sous-domaine à chaque client, comme `acme.jobs.personio.de` ou `autre.jobs.personio.de`. On pourrait croire qu’il y a des centaines de serveurs différents, alors qu’il n’y en a qu’<Circle>un seul</Circle>, avec une seule limite de débit. Le client HTTP regroupe donc les requêtes par éditeur. Il n’en envoie qu’une à la fois, attend un délai minimum entre deux (3 secondes pour Personio, mesurées après avoir reçu une erreur `429`), et met l’éditeur de côté pour le reste du cycle dès que ses réponses ressemblent à un filtre anti-bot. Le `robots.txt` est toujours respecté.
+
+</Note>
+
+<Note note="éviter les faux positifs">
+
+Il reste à savoir quelles entreprises interroger. Aucun ATS ne publie la liste de ses clients, donc Pathpipe devine des noms de board et demande à chaque API s’ils existent. Il ne teste que le nom complet de l’entreprise, jamais un mot générique seul. J’accepte d’en rater quelques-unes, parce qu’une entreprise manquante finit par se remarquer et s’ajoute à la main, alors qu’une entreprise mal identifiée risque de rester dans la base sans que personne ne s’en aperçoive.
+
+</Note>
+
+<Mark>Le pipeline ne se fait pas bloquer, justement parce qu’il n’essaie jamais de contourner une protection.</Mark> Chaque adaptateur a été vérifié sur un vrai board avant d’être ajouté. Ceux qu’on n’a jamais réussi à confirmer, comme BambooHR, Breezy ou Jobvite, ont été retirés plutôt que gardés au cas où.
+
+## L’architecture
+
+<Note note="une architecture simple">
+
+Pathpipe tient en trois parties, une API, un front et des workers. Il n’a pas des milliers d’utilisateurs, et il n’en a pas besoin pour être utile. Avec moins de serveurs, j’ai moins de choses à surveiller et une facture plus petite.
+
+</Note>
+
+L’API NestJS est la seule à accéder à la base PostgreSQL, donc les règles métier, la validation et les droits d’accès sont au même endroit. Le front Next.js ne lui parle qu’à travers des Server Actions, ce qui fait que les identifiants ne quittent jamais le serveur. Les workers BullMQ tournent dans leurs propres processus. L’un envoie les emails, l’autre récupère les offres pendant la nuit, quand personne n’utilise l’app.
+
+<Diagram
+  slug="pathpipe"
+  lang="fr"
+  label="Schéma d’architecture de Pathpipe"
+  caption="L’API NestJS est la seule à accéder à la base. Le front ne lui parle qu’à travers des Server Actions, et les workers tournent à part sur BullMQ."
+/>
+
+Tout le code est dans un monorepo Turborepo. Les entités de la base, les contrats des files et les templates d’email sont partagés entre les apps. Quand un type change, la compilation échoue donc partout où il faut le mettre à jour, avant que l’erreur n’arrive en production. Si la charge augmente un jour, je découperai <Mark>en fonction de ce qui pose vraiment problème</Mark>, plutôt que de ce qui pourrait en poser.
+
+## Ce qu’il reste à faire
+
+Le plus gros chantier, c’est la couverture. Sans adaptateur, il n’y a pas d’offres, et Google, Microsoft et Apple ne sont pas couverts. Welcome to the Jungle non plus, faute d’API publique, et pour un étudiant français, ce manque se sent.
+
+La découverte des entreprises a aussi ses angles morts. Une entreprise dont le nom de board ne ressemble pas à son vrai nom passe à travers tant que personne ne l’ajoute à la main. Pour l’Europe, les adaptateurs existent déjà, mais il manque encore une liste d’entreprises de départ.
+
+J’aimerais aussi ajouter des agrégateurs comme France Travail, qui propose environ 300 000 offres françaises avec une API gratuite. C’est un autre type de source, avec une recherche par mots-clés et par région plutôt qu’un board par entreprise, et il faut encore vérifier que leurs conditions d’utilisation autorisent à rediffuser les offres.

@@ -1,0 +1,53 @@
+---
+// "More about me" under the home intro: a tiny tilted polaroid (a glimpse of
+// the about page, full of them) and the label. On hover the photo
+// straightens and the chevron nudges.
+import { ArrowRight01Icon } from "@hugeicons/core-free-icons"
+import { Image } from "astro:assets"
+import { getRelativeLocaleUrl } from "astro:i18n"
+import hike from "@/assets/about/reunion-hike.jpg"
+import Icon from "@/components/ui/icon.astro"
+import { useTranslations, type Locale } from "@/i18n"
+import messages from "@/i18n/messages/home.json"
+
+interface Props {
+  lang: Locale
+}
+
+const { lang } = Astro.props
+const t = useTranslations(lang, messages)
+---
+
+<a href={getRelativeLocaleUrl(lang, "/about")} class="about-link group">
+  <span class="mini">
+    <Image src={hike} alt="" width={96} class="block size-full object-cover" />
+  </span>
+  <span>
+    {t("intro.more")}
+    <Icon icon={ArrowRight01Icon} size={14} inline class="row-arrow" />
+  </span>
+</a>
+
+<style>
+  @reference "@/styles/global.css";
+
+  @layer components {
+    .about-link {
+      @apply mt-1 inline-flex cursor-pointer items-center gap-3 text-[14px] text-ink;
+    }
+    .mini {
+      @apply block h-[46px] w-10 rounded-[2px] bg-[#fbfaf6] px-[3px] pt-[3px] pb-[9px] dark:bg-[#e6e4de];
+      box-shadow: var(--raised);
+      rotate: -5deg;
+      transition:
+        rotate 0.5s var(--ease-out-expo),
+        translate 0.5s var(--ease-out-expo),
+        box-shadow 0.5s var(--ease-out-expo);
+    }
+    .about-link:hover .mini {
+      rotate: 0deg;
+      translate: 0 -2px;
+      box-shadow: var(--raised-hover);
+    }
+  }
+</style>

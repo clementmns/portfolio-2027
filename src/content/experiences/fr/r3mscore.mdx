@@ -1,0 +1,92 @@
+---
+title: R3mScore
+order: 1
+meta: Stage puis alternance · 2024 — aujourd’hui
+lede: R3mScore fait un logiciel de questionnaires en ligne pour les études de marché. J’y travaille depuis deux ans et demi, sur le front React, le back Java et la documentation.
+overview:
+  - { key: Rôle, value: Ingénieur logiciel en alternance }
+  - { key: Équipe, value: "R&D à deux, avec le CTO" }
+  - { key: Période, value: "Stage en avril 2024, alternance depuis septembre 2024" }
+  - { key: Stack, value: "Java, Spring, React, React Router, MySQL, Elasticsearch, Redis" }
+  - { key: Périmètre, value: "Éditeur de questionnaires, IA, Persona digital, reporting, import Word, documentation" }
+  - { key: Hébergement, value: Clever Cloud }
+  - { key: Organisation, value: Full remote }
+links:
+  - { label: Site, href: "https://r3mscore.com" }
+---
+
+Je suis arrivé chez R3mScore en avril 2024 pour un stage, avec quelques exercices en Java pour prendre en main le code. Je suis resté en alternance à partir de septembre, et depuis, j’ai travaillé sur presque toutes les parties de l’application.
+
+Le front est en React avec React Router, et le back en Java avec Spring. La plupart des décisions techniques se prennent côté back, et c’est là que j’ai le plus appris.
+
+## L’éditeur de questionnaires
+
+Un questionnaire paraît simple, mais l’éditeur gère des batteries d’items, des zones cliquables sur des images, des sliders, des échelles NPS, des conditions, des boucles et des médias, et tout doit fonctionner en plusieurs langues et sur mobile.
+
+<Note note="les options qui se croisent">
+
+La plupart des bugs que j’ai corrigés ne venaient pas d’une fonctionnalité cassée, mais de deux fonctionnalités qui interagissaient mal. Un formulaire dupliqué perdait ses images, une échelle NPS s’affichait dans le mauvais ordre mais seulement sur mobile, un slider passait sous le bouton suivant. J’ai appris à <Mark>tester les combinaisons, et pas seulement chaque fonctionnalité séparément</Mark>.
+
+</Note>
+
+## L’IA générative dans l’application
+
+Dans une étude de marché, il y a souvent des centaines de réponses libres, et les lire puis les classer à la main prend des jours. J’ai conçu et développé un outil qui confie ce travail à un modèle de langage. Il regroupe les verbatims en thèmes et propose un plan de codage, que l’équipe peut ensuite corriger.
+
+L’IA sert aussi pendant le questionnaire. Quand un répondant donne une réponse libre trop vague, l’application génère une question de relance pour lui demander de préciser, comme le ferait un enquêteur.
+
+<Note note="tout ce qu’il y a autour du modèle">
+
+Appeler l’API d’un LLM se fait en un après-midi, mais rendre la fonctionnalité utilisable a pris beaucoup plus de temps. Il fallait des réponses structurées qu’on puisse vraiment exploiter, donc des JSON schemas, et des traitements longs lancés en asynchrone pour ne pas bloquer l’application. Il fallait aussi traduire les prompts, gérer les droits d’accès et prévoir des écrans pour corriger ce que le modèle avait mal compris.
+
+</Note>
+
+J’ai aussi ajouté Mistral à côté d’OpenAI, et testé un modèle qui tourne en local. Comme l’application ne dépend d’aucun modèle en particulier, on peut en changer le jour où un autre fait mieux ou coûte moins cher.
+
+## Le Persona digital
+
+Début 2026, j’ai monté un POC d’agent conversationnel, avec son interface de chat, son historique et le stockage des conversations. L’idée était de pouvoir discuter avec un segment de clients comme avec une personne, pour tester une idée avant de lancer une vraie étude.
+
+Ce POC est devenu le Persona digital, et je l’ai suivi jusqu’au bout. Les personas sont rangés dans des Virtual Boards, où l’on peut poser la même question à plusieurs personas en même temps pour comparer leurs réponses, résumer une conversation ou l’exporter.
+
+<Note note="du prototype à la fonctionnalité">
+
+Le POC devait seulement montrer que l’idée valait le coup. La fonctionnalité, elle, devait tenir face à de vrais usages, avec plusieurs conversations en parallèle, des droits de duplication et les retours de l’équipe à chaque étape. C’est ce passage de l’un à l’autre qui a demandé le plus de travail.
+
+</Note>
+
+## Le mémoire sur les tâches asynchrones
+
+Les traitements longs de l’application, comme les analyses par IA, les exports ou les calculs d’analytique, tournent en arrière-plan. Ils passent par une file d’attente développée en interne au-dessus de Redis et lue par des agents Java. Pour mon mémoire technique au CESI, j’ai étudié ce système pour savoir s’il fallait le remplacer, et par quoi.
+
+Je suis parti de vingt mois de logs de production, que j’ai analysés avec un script qui reconstitue chaque exécution. Ils ont fait apparaître plusieurs problèmes. Un agent retire la tâche de la file au moment où il la lit, donc si l’agent s’arrête en cours de route, la tâche est perdue sans que personne le sache. La file partage aussi l’instance Redis du cache, et le jour où le cache a atteint sa limite de mémoire, des tâches ont été annoncées comme lancées alors qu’elles n’avaient jamais été déposées.
+
+<Note note="pas un problème de capacité">
+
+Le constat qui m’a le plus surpris concerne l’attente. Les agents étaient occupés moins de 2 % du temps, et pourtant 13,5 % des tâches avaient dû attendre, parce qu’une analyse de quelques secondes pouvait se retrouver derrière un calcul de plusieurs heures dans la même file. Ajouter des agents n’aurait donc rien changé, il fallait séparer les tâches courtes des tâches longues.
+
+</Note>
+
+J’ai ensuite comparé Redis Streams, Kafka et RabbitMQ sur une grille pondérée. J’ai recommandé RabbitMQ, parce que l’accusé de réception, la confirmation de dépôt, la file d’erreurs et l’interface de supervision y sont déjà intégrés, alors qu’avec les deux autres il aurait fallu les développer et les maintenir nous-mêmes. Kafka était plus solide sur certains points, mais faire tourner un cluster en production n’était pas réaliste pour une équipe R&D de deux personnes.
+
+La recommandation n’a pas encore été vérifiée sur un banc d’essai. C’est la prochaine étape avant une migration, qui se ferait une famille de tâches après l’autre.
+
+## La pondération et les statistiques
+
+Les résultats d’un questionnaire doivent être justes pour servir à quelque chose. Les répondants arrivent souvent par des panels, et j’ai connecté l’application à plusieurs d’entre eux. Mais un échantillon ressemble rarement à la population étudiée, avec par exemple trop de jeunes ou pas assez de cadres. La pondération corrige ce décalage en donnant plus ou moins de poids à chaque répondant.
+
+J’ai travaillé sur la pondération par raking, qui ajuste ces poids critère par critère jusqu’à ce que l’échantillon corresponde à toutes les cibles en même temps, puis sur les niveaux de significativité et les exports. C’est la partie la plus proche des statistiques, et celle où <Mark>une erreur de calcul ne se voit pas à l’écran</Mark>.
+
+## L’import et l’export Word
+
+Les équipes écrivent leurs questionnaires dans Word depuis toujours, et les ressaisir dans l’application leur faisait perdre du temps. J’ai donc développé un import depuis Word. La première version fonctionnait, puis les retours sont arrivés sur les conditions, les boucles, les références et tous les cas que personne n’avait prévus. Ensuite, il a fallu faire l’export dans l’autre sens.
+
+Avec ce projet, j’ai compris que mon travail ne s’arrête pas quand la fonctionnalité marche sur mon poste. Il continue tant que les personnes qui s’en servent tous les jours ont encore des retours à faire.
+
+## La documentation
+
+Je m’occupe aussi de la documentation. J’ai d’abord écrit le manuel utilisateur, puis une documentation en ligne complète, que je mets à jour après chaque grosse fonctionnalité. On travaille entièrement à distance, donc personne ne peut passer voir un collègue pour lui demander comment marche une fonctionnalité, et la documentation compte d’autant plus.
+
+## Ce que j’en retiens
+
+Travailler deux ans et demi sur le même produit m’a appris des choses qu’un projet d’école ne peut pas apprendre. Je dois vivre avec mon propre code des mois plus tard, et corriger un bug en production sans casser ce qu’il y a autour. Je construis aussi pour des utilisateurs qui sont mes collègues, puisque les équipes internes utilisent l’application tous les jours et n’hésitent pas à dire ce qui ne va pas.

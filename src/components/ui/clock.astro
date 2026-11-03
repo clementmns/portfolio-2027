@@ -1,0 +1,110 @@
+---
+import { useTranslations, type Locale } from "@/i18n"
+import messages from "@/i18n/messages/layout.json"
+
+interface Props {
+  lang: Locale
+}
+
+const { lang } = Astro.props
+const t = useTranslations(lang, messages)
+---
+
+<!-- [clock 3:45pm] in France. France has a single time zone, so no city.
+     The hands and the digits are set by the script. -->
+<span class="flex items-center gap-1.5">
+  <span
+    class="inline-flex items-center gap-1 rounded-md bg-ink/[0.06] py-0.5 pr-1.5 pl-1 font-mono text-copy tabular-nums"
+  >
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" aria-hidden="true">
+      <circle cx="12" cy="12" r="9.5" stroke-width="1.5"></circle>
+      <line data-hand="hour" class="hand" x1="12" y1="12" x2="12" y2="7.5" stroke-width="2" stroke-linecap="round"></line>
+      <line data-hand="minute" class="hand" x1="12" y1="12" x2="12" y2="5" stroke-width="1.5" stroke-linecap="round"></line>
+    </svg>
+    <span data-clock data-locale={lang === "fr" ? "fr-FR" : "en-US"} class="inline-flex"></span>
+  </span>
+  {t("clock")}
+</span>
+
+<style>
+  .hand {
+    transform-box: view-box;
+    transform-origin: center;
+  }
+  .hand[data-moved] {
+    transition: rotate 0.6s var(--ease-out-expo);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hand[data-moved] {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  // Builds one span per character; a character that changed gets a new span,
+  // which plays the "rise" animation (unchanged spans are kept as they are)
+  function cell(char: string, animated: boolean) {
+    const span = document.createElement("span")
+    span.textContent = char
+    if (animated) span.className = "motion-safe:animate-digit"
+    return span
+  }
+
+  // Always turns clockwise: 354deg -> 0deg goes on to 360deg instead of spinning back
+  function turn(hand: SVGElement | null, deg: number) {
+    if (!hand) return
+    // First set (page load) is instant; later moves get the CSS transition
+    if (hand.dataset.deg) hand.dataset.moved = ""
+    const prev = Number(hand.dataset.deg ?? deg)
+    const next = prev + ((((deg - prev) % 360) + 360) % 360)
+    hand.style.rotate = `${next}deg`
+    hand.dataset.deg = String(next)
+  }
+
+  // Registered once; looks the elements up on every tick because
+  // ClientRouter replaces the header on navigation
+  function tick() {
+    const el = document.querySelector<HTMLElement>("[data-clock]")
+    if (!el) return
+    const parts = new Intl.DateTimeFormat(el.dataset.locale, {
+      timeZone: "Europe/Paris",
+      hour: "numeric",
+      minute: "2-digit",
+    }).formatToParts(new Date())
+    const get = (type: string) => parts.find((p) => p.type === type)?.value ?? ""
+    const time = `${get("hour")}:${get("minute")}${get("dayPeriod").toLowerCase()}`
+    if (el.dataset.time === time) return
+
+    const cells = [...el.children]
+    const sameLength = cells.length === time.length
+    // First fill (page load) is not animated
+    const animated = cells.length > 0
+    el.replaceChildren(
+      ...[...time].map((char, i) =>
+        sameLength && cells[i].textContent === char ? cells[i] : cell(char, animated)
+      )
+    )
+    el.dataset.time = time
+
+    // Hands: the hour hand also moves with the minutes (0.5deg per minute)
+    const minutes = Number(get("minute"))
+    const hours = Number(get("hour")) % 12
+    turn(document.querySelector("[data-hand=hour]"), hours * 30 + minutes * 0.5)
+    turn(document.querySelector("[data-hand=minute]"), minutes * 6)
+  }
+
+  // Wakes up right after each new minute (50ms late, to be safely past it),
+  // instead of checking every second
+  function everyMinute() {
+    setTimeout(() => {
+      tick()
+      everyMinute()
+    }, 60_000 - (Date.now() % 60_000) + 50)
+  }
+
+  document.addEventListener("astro:page-load", tick)
+  // Timers are slowed down in background tabs: catch up when the tab comes back
+  document.addEventListener("visibilitychange", tick)
+  everyMinute()
+</script>

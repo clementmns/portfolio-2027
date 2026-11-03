@@ -1,0 +1,29 @@
+---
+import MainLayout from "@/components/layouts/main.astro"
+import PageTitle from "@/components/ui/page-title.astro"
+import ProjectList from "@/components/ui/project-list.astro"
+import { LOCALES, useTranslations, type Locale } from "@/i18n"
+import messages from "@/i18n/messages/projects.json"
+import seoMessages from "@/i18n/messages/seo.json"
+import { getProjects } from "@/lib/projects"
+
+export function getStaticPaths() {
+  return Object.keys(LOCALES).map((lang) => ({ params: { lang } }))
+}
+
+const lang = Astro.params.lang as Locale
+const t = useTranslations(lang, messages)
+const seo = useTranslations(lang, seoMessages)
+const projects = await getProjects(lang)
+---
+
+<MainLayout
+  lang={lang}
+  title={`${t("title")} · Clément Omnès`}
+  description={seo("projects.description")}
+>
+  <PageTitle lang={lang} title={t("title")} />
+  <div class="mt-10">
+    <ProjectList lang={lang} projects={projects} />
+  </div>
+</MainLayout>

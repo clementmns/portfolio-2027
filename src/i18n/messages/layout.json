@@ -1,0 +1,28 @@
+{
+  "en": {
+    "skipToMain": "Skip to main content",
+    "ogImageAlt": "Clément Omnès, software engineer, next to an instant photo of him",
+    "clock": "in France",
+    "theme": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System",
+      "switch": "Theme: {theme}. Switch to {next}"
+    },
+    "footer": { "label": "Contact", "resume": "Resume", "email": "Email" },
+    "back": { "home": "Back to home", "projects": "Back to projects", "about": "Back to about me" }
+  },
+  "fr": {
+    "skipToMain": "Aller au contenu principal",
+    "ogImageAlt": "Clément Omnès, ingénieur logiciel, à côté d’une photo de lui en polaroid",
+    "clock": "en France",
+    "theme": {
+      "light": "Clair",
+      "dark": "Sombre",
+      "system": "Système",
+      "switch": "Thème : {theme}. Passer en {next}"
+    },
+    "footer": { "label": "Contact", "resume": "CV", "email": "E-mail" },
+    "back": { "home": "Retour à l’accueil", "projects": "Retour aux projets", "about": "Retour à « À propos »" }
+  }
+}

@@ -1,0 +1,127 @@
+---
+// Pencil link that shows a small tilted card on hover / keyboard focus.
+// Default card: image, then logo + name and one line. The "card" slot replaces it.
+import type { ImageMetadata } from "astro"
+import { Image } from "astro:assets"
+import Link from "@/components/pencil/link.astro"
+
+interface Props {
+  href: string
+  name: string
+  description?: string
+  image?: ImageMetadata
+  logo?: ImageMetadata
+  class?: string // card size and padding
+  below?: boolean // open under the word (when there is little room above)
+}
+
+const {
+  href,
+  name,
+  description,
+  image,
+  logo,
+  class: cardClass = "w-56 p-[7px] pb-2.5",
+  below = false,
+} = Astro.props
+---
+
+<!-- Inline (not inline-block) and nothing after the link, not even a space:
+     otherwise the line can break before the punctuation that follows it -->
+<span class="relative" data-preview
+  ><!-- Decorative: the link text already names the destination --><span
+    aria-hidden="true"
+    data-preview-card
+    data-below={below || undefined}
+    class:list={[
+      below ? "top-[calc(100%+10px)] origin-top" : "bottom-[calc(100%+10px)] origin-bottom",
+      "pointer-events-none absolute left-[calc(50%+var(--shift,0px))] z-10 -translate-x-1/2 -rotate-2 rounded-2xl bg-card whitespace-normal opacity-0 shadow-raised",
+      cardClass,
+    ]}
+  >
+    <slot name="card">
+      {
+        image && (
+          <Image
+            src={image}
+            alt=""
+            widths={[224, 448]}
+            sizes="224px"
+            class="block aspect-video h-auto w-full rounded-[9px] object-cover"
+          />
+        )
+      }
+      <span class:list={["mx-0.5 flex items-center gap-1.5 font-medium", image && "mt-2"]}>
+        {logo && <Image src={logo} alt="" height={16} class="h-4 w-auto rounded-[2px]" />}
+        {name}
+      </span>
+      <span class="mx-0.5 block text-[13.5px] leading-[18px] text-muted">{description}</span>
+    </slot>
+  </span><Link href={href} arrow={false}>{name}</Link></span
+>
+
+<script>
+  import { spring } from "motion"
+  import { animate } from "motion/mini"
+
+  // Above the word (under it with data-below) and centered on it; only nudged
+  // sideways when it would leave the screen (narrow phones)
+  const MARGIN = 8
+  // translate keeps the -50% x centering; the card moves 6px toward its final
+  // place (from the word's side) and swings from -8deg to its -2deg tilt
+  const hidden = (card: Element) => ({
+    opacity: 0,
+    translate: card.hasAttribute("data-below") ? "-50% -6px" : "-50% 6px",
+    scale: 0.92,
+    rotate: "-8deg",
+  })
+
+  function place(group: HTMLElement, card: HTMLElement) {
+    const word = group.getBoundingClientRect()
+    const width = card.offsetWidth
+    const left = word.left + word.width / 2 - width / 2
+    const max = innerWidth - MARGIN - width
+    card.style.setProperty("--shift", `${Math.min(Math.max(left, MARGIN), max) - left}px`)
+  }
+
+  // Spring in (opacity just fades), quick ease out. Reduced motion: fade only.
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)")
+  function show(group: HTMLElement, visible: boolean) {
+    const card = group.querySelector<HTMLElement>("[data-preview-card]")
+    if (!card) return
+    card.toggleAttribute("data-open", visible)
+    if (visible) {
+      place(group, card)
+      if (reduced.matches) return void animate(card, { opacity: 1 }, { duration: 0.15 })
+      animate(
+        card,
+        { opacity: 1, translate: "-50% 0px", scale: 1, rotate: "-2deg" },
+        { type: spring, visualDuration: 0.2, bounce: 0.3, opacity: { duration: 0.1 } }
+      )
+    } else {
+      animate(card, reduced.matches ? { opacity: 0 } : hidden(card), { duration: 0.1, ease: "easeIn" })
+    }
+  }
+
+  // Hover and keyboard focus. Delegated once (ClientRouter swaps the page content);
+  // relatedTarget filters moves between children of the same link.
+  const events = [
+    ["pointerover", true],
+    ["pointerout", false],
+    ["focusin", true],
+    ["focusout", false],
+  ] as const
+  for (const [type, visible] of events) {
+    document.addEventListener(type, (event) => {
+      const group = (event.target as Element).closest<HTMLElement>("[data-preview]")
+      if (group && !group.contains(event.relatedTarget as Node | null)) show(group, visible)
+    })
+  }
+
+  // Start state for the spring (the card stays invisible until then via opacity-0)
+  document.addEventListener("astro:page-load", () => {
+    for (const card of document.querySelectorAll("[data-preview-card]")) {
+      animate(card, hidden(card), { duration: 0 })
+    }
+  })
+</script>

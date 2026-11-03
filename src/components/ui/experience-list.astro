@@ -1,0 +1,59 @@
+---
+// Home "Experience" list, one row per entry:
+//   Logo | name ↗ · category ........ dates
+//          description (role first)
+// The name opens the company / school site; the rest of the row opens its
+// page here (an invisible link covering the row, under the name), like the
+// projects. Hovering a row dims the others (.list-focus).
+import { ArrowUpRight01Icon } from "@hugeicons/core-free-icons"
+import { Image } from "astro:assets"
+import { getRelativeLocaleUrl } from "astro:i18n"
+import Icon from "@/components/ui/icon.astro"
+import { experience } from "@/data/timeline"
+import type { Locale } from "@/i18n"
+
+interface Props {
+  lang: Locale
+}
+
+const { lang } = Astro.props
+---
+
+<ul class="list-focus m-0 mt-5 flex list-none flex-col gap-6 p-0" data-enter>
+  {
+    experience[lang].map((entry) => (
+      <li class="group relative grid grid-cols-[20px_1fr] gap-x-3">
+        <a
+          href={getRelativeLocaleUrl(lang, `/experience/${entry.slug}`)}
+          class="absolute inset-0 cursor-pointer"
+          aria-label={entry.title}
+        />
+        <Image
+          src={entry.logo}
+          alt=""
+          width={48}
+          height={48}
+          class="mt-0.5 size-5 rounded-[5px] bg-white object-contain"
+        />
+        <div>
+          <div class="flex items-baseline justify-between gap-4">
+            <span>
+              <a href={entry.site} class="group/title relative z-10 font-medium text-black dark:text-white">
+                {entry.title}
+                <Icon
+                  icon={ArrowUpRight01Icon}
+                  size={14}
+                  inline
+                  class="ml-0.5 text-muted transition-[translate,color] duration-300 ease-(--ease-out-expo) group-hover/title:translate-x-0.5 group-hover/title:-translate-y-px group-hover/title:text-ink"
+                />
+              </a>
+              <span class="text-muted"> · {entry.category}</span>
+            </span>
+            <span class="whitespace-nowrap tabular-nums">{entry.dates}</span>
+          </div>
+          <p class="m-0 mt-1 text-muted">{entry.description}</p>
+        </div>
+      </li>
+    ))
+  }
+</ul>

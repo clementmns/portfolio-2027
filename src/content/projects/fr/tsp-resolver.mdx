@@ -1,0 +1,106 @@
+---
+title: Résolveur TSP
+order: 4
+featured: true
+language: Python
+link: { label: code, href: "https://github.com/clementmns/tsp-resolver" }
+meta: Projet CESI · Python, Jupyter
+lede: Une tournée de livraison avec des routes interdites et un ordre de passage imposé, et huit algorithmes comparés sur des graphes de 5 à 3 000 villes.
+shot:
+  image: ../../../assets/projects/tsp/gap.png
+  alt: Graphique du gap à la borne inférieure en fonction de la taille du graphe, pour les huit algorithmes
+  caption: L’écart à la borne inférieure selon la taille du graphe. Plus la courbe est basse, meilleure est la tournée.
+overview:
+  - { key: Contexte, value: "Projet CESI de recherche opérationnelle" }
+  - { key: Rôle, value: "Générateur de graphes et plan d’expérience commun" }
+  - { key: Équipe, value: "Cinq personnes, trois semaines" }
+  - { key: Stack, value: "Python, Jupyter, NumPy, Pandas, NetworkX, Matplotlib" }
+  - { key: Méthode, value: "25 tailles de graphe, 5 graines par taille" }
+links:
+  - { label: Voir le code, href: "https://github.com/clementmns/tsp-resolver" }
+---
+
+import time from "../../../assets/projects/tsp/time.png"
+
+Le sujet partait d’un scénario. L’ADEME confie à un bureau d’études une boucherie débordée par ses commandes de Noël, qui doit livrer Rennes, Rouen, Bordeaux, Toulouse et Lyon en partant de Paris. Il fallait trouver la tournée la moins chère, en comptant les péages et le carburant. Deux contraintes rendaient le problème plus réaliste que le voyageur de commerce classique. Certaines routes sont fermées, et certaines villes doivent être livrées avant d’autres.
+
+On était cinq. J’ai écrit le générateur de graphes et monté le plan d’expérience commun, celui qui compare tous les algorithmes entre eux.
+
+## Le problème
+
+Le coût d’une route, c’est son péage s’il y en a un, plus la distance multipliée par le prix du carburant au kilomètre. On cherche la tournée qui passe une fois par chaque ville, revient au dépôt et coûte le moins cher, sans emprunter de route fermée et en respectant l’ordre imposé entre certaines villes.
+
+Avant de coder, on devait montrer à quel point le problème est difficile. Le voyageur de commerce classique est un cas particulier du nôtre, il suffit de n’interdire aucune route et de n’imposer aucun ordre. Notre problème est donc au moins aussi dur, c’est-à-dire NP-difficile. Pour six villes, on peut tout essayer, mais le nombre de tournées possibles explose dès qu’on en ajoute. Sur des milliers de villes, il faut des méthodes qui trouvent une bonne tournée sans garantir la meilleure.
+
+## Le générateur de graphes
+
+Six villes ne suffisent pas pour comparer des algorithmes, donc j’ai écrit un générateur qui fabrique des réseaux de n’importe quelle taille avec les mêmes règles que le sujet. Chaque ville est reliée à toutes les autres. Une route fait entre 1 et 99 kilomètres, le carburant coûte 0,15 € du kilomètre, et une route sur cinq a un péage entre 5 et 30 €. Une route sur vingt est fermée, et environ 15 % des villes doivent être livrées après une autre.
+
+Le générateur prend une graine aléatoire. <Mark>Un graphe de 200 villes avec la graine 3 est donc identique pour tous les algorithmes</Mark>, ce qui est la base de toute la comparaison.
+
+Le projet est découpé en trois parties. Les données regroupent le générateur et les instances, puis viennent les algorithmes, et enfin l’évaluation, qui calcule le coût d’une tournée et vérifie qu’elle respecte les contraintes. Une tournée qui passe par une route fermée ou qui ne respecte pas l’ordre reçoit un coût de pénalité énorme, ce qui la sort du classement.
+
+## Huit algorithmes
+
+On en a testé huit, du plus simple au plus élaboré.
+
+- **Plus proche voisin.** Il part du dépôt et va toujours à la ville la moins chère qu’il n’a pas encore visitée. C’est rapide mais il ne revient jamais sur un choix, donc il sert surtout de point de comparaison. On l’a aussi lancé depuis chaque ville de départ possible, en gardant la meilleure tournée.
+- **Hill climbing multi-start.** Il part d’une tournée au hasard et l’améliore par petits changements tant que le coût baisse, puis recommence depuis une autre tournée.
+- **Colonie de fourmis.** Des fourmis virtuelles construisent des tournées et laissent des phéromones sur les routes qu’elles prennent. Les bonnes routes attirent de plus en plus de fourmis.
+- **Algorithme génétique.** Une population de tournées évolue génération après génération, par sélection, croisement et mutation.
+- **Recuit simulé.** Il accepte parfois une tournée moins bonne pour sortir d’un minimum local, et de moins en moins souvent à mesure que la « température » baisse. La version multi-start le relance plusieurs fois.
+- **Recherche tabou.** Elle passe à la meilleure tournée voisine, en interdisant les mouvements récents pour ne pas tourner en rond. La variante 2-opt échange deux routes à la fois, ce qui décroise les tournées.
+
+<Diagram
+  slug="tsp-resolver"
+  lang="fr"
+  label="Schéma du plan d’expérience"
+  caption="Les mêmes graphes passent dans les huit algorithmes, puis on compare l’écart à la borne et le temps de calcul."
+/>
+
+## Comparer de façon équitable
+
+Chaque algorithme a d’abord eu son propre plan d’expérience. On regarde comment il converge sur quelques graphes, puis on teste une grille de paramètres pour garder les meilleurs. Le réglage change beaucoup les résultats. Pour le recuit simulé, refroidir trop vite (un coefficient de 0,99 au lieu de 0,999) le fait converger trop tôt, et la tournée est nettement moins bonne quelle que soit la durée.
+
+Le plan commun reprend ensuite ces paramètres et fait tourner tout le monde sur les mêmes instances, 25 tailles de 5 à 3 000 villes, avec cinq graines par taille. Pour chaque résultat, on mesure le temps de calcul et l’écart à une borne inférieure, c’est-à-dire une valeur dont on sait qu’aucune tournée ne peut descendre en dessous. Notre borne prend, pour chaque ville, la route la moins chère qui en part, et en fait la demi-somme. Ça permet de comparer un graphe de 10 villes et un graphe de 3 000 sur la même échelle.
+
+## Ce que montrent les résultats
+
+Jusqu’à une cinquantaine de villes, tous les algorithmes se valent, et les écarts entre graines sont plus grands que les écarts entre méthodes. Au-delà, les différences apparaissent vite.
+
+Les écarts du tableau paraissent énormes, entre 150 % et plus de 2 000 %, mais ça ne veut pas dire que nos tournées étaient quatre fois trop longues. Notre borne reste très en dessous de la vraie meilleure tournée, donc <Mark>les écarts servent à classer les algorithmes entre eux, pas à dire à quel point ils sont loin de l’optimum.</Mark>
+
+| Algorithme | Plus grand graphe traité | Écart à cette taille |
+| --- | --- | --- |
+| Plus proche voisin, multi-start | 750 villes | environ 225 % |
+| Hill climbing multi-start | 50 villes | environ 690 % |
+| Colonie de fourmis | 50 villes | environ 460 % |
+| Algorithme génétique | 500 villes | plus de 2 000 % dès 200 villes |
+| Recuit simulé | 3 000 villes | environ 150 % |
+| Recuit simulé multi-start | 3 000 villes | environ 150 % |
+| Recherche tabou | 75 villes | environ 500 % |
+| Recherche tabou 2-opt | 1 000 villes | environ 190 % |
+
+L’algorithme génétique se dégrade dès 50 villes. La colonie de fourmis, le hill climbing et la recherche tabou simple deviennent trop lents et s’arrêtent entre 50 et 75 villes. Pour la colonie de fourmis, la mémoire pose aussi problème, puisqu’elle garde une valeur de phéromone pour chaque paire de villes.
+
+<Shot
+  image={time}
+  alt="Graphique du temps de calcul moyen par instance en fonction de la taille du graphe, en échelle logarithmique"
+  caption="Le temps de calcul par instance, en échelle logarithmique. Les courbes s’arrêtent quand l’algorithme devient trop lent."
+/>
+
+La recherche tabou avec 2-opt donne les meilleures tournées jusqu’à 1 000 villes environ, mais chaque itération coûte de plus en plus cher et elle finit par être trop lente. Le recuit simulé, avec un nombre d’itérations fixe, est le seul à aller jusqu’à 3 000 villes en gardant un temps raisonnable, et il y obtient le meilleur écart. Le plus proche voisin avec plusieurs points de départ s’en sort étonnamment bien. <Mark>Il arrive presque au niveau de la recherche tabou en calculant beaucoup moins.</Mark>
+
+Notre recommandation finale était donc la recherche tabou 2-opt jusqu’à 300 villes, le recuit simulé au-delà, et le plus proche voisin quand on veut une réponse tout de suite.
+
+## Ce que j’en retiens
+
+Le bon algorithme dépend surtout de la taille du problème. Sur une vingtaine de villes, le plus proche voisin suffit largement, et sortir une méthode plus lourde n’apporte presque rien.
+
+Le multi-start ne marche que si chaque relance a assez de temps. Pour le plus proche voisin, essayer chaque point de départ coûte peu et améliore nettement le résultat. Pour le recuit simulé, à budget égal, découper le temps en plusieurs relances laisse trop peu d’itérations à chacune, et la version multi-start ne fait pas mieux que la simple.
+
+L’algorithme génétique aurait sans doute eu besoin d’un autre croisement. Le croisement ordonné qu’on a utilisé casse souvent les bons morceaux de tournée hérités des parents. J’essaierais un croisement PMX à la place.
+
+## Avec du recul
+
+Si je refaisais le projet, je calculerais la solution exacte sur les petits graphes, avec un branch and bound par exemple, pour savoir où on en est vraiment, et j’utiliserais une meilleure borne pour les grands. Je ferais aussi tourner la colonie de fourmis et l’algorithme génétique sur plusieurs cœurs, puisque leurs fourmis et leurs individus peuvent se calculer en parallèle et que tout tournait sur un seul. J’essaierais une approche hybride, en partant de la tournée du plus proche voisin pour l’affiner avec la recherche tabou 2-opt. Et nos graphes ne changent pas pendant la résolution, alors qu’une vraie tournée doit gérer une route qui ferme en cours de journée.

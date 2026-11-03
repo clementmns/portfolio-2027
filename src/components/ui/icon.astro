@@ -1,0 +1,34 @@
+---
+// Renders a Hugeicons icon (data from @hugeicons/core-free-icons) as inline SVG.
+// The package ships React-style attributes (strokeWidth, key), so convert them here.
+type IconData = readonly (readonly [string, Readonly<Record<string, string | number>>])[]
+
+interface Props {
+  icon: IconData
+  size?: number
+  class?: string
+  inline?: boolean // sits in a line of text instead of a flex row
+}
+
+const { icon, size = 18, class: className, inline = false } = Astro.props
+const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
+const shapes = icon.map(([tag, attrs]) => ({
+  Tag: tag,
+  attrs: Object.fromEntries(
+    Object.entries(attrs)
+      .filter(([name]) => name !== "key")
+      .map(([name, value]) => [kebab(name), value])
+  ),
+}))
+---
+
+<svg
+  viewBox="0 0 24 24"
+  width={size}
+  height={size}
+  fill="none"
+  aria-hidden="true"
+  class:list={[inline ? "inline-block align-[-0.15em]" : "block", className]}
+>
+  {shapes.map(({ Tag, attrs }) => <Tag {...attrs} />)}
+</svg>

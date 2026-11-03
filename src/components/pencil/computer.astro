@@ -1,0 +1,28 @@
+---
+// Small old desktop PC (screen + stand) drawn in pencil
+import { box, jitter, rng, round } from "@/lib/pencil"
+
+interface Props {
+  class?: string
+  label?: string
+  seed?: number
+}
+
+const { class: className, label, seed = 12 } = Astro.props
+const r = rng(seed)
+const screen = box(r, 3, 3, 24, 16, 0.5)
+const stand = `M${round(15 + jitter(r, 0.3))} 19 L${round(15 + jitter(r, 0.3))} 24`
+const foot = `M9 ${round(25 + jitter(r, 0.3))} Q 15 ${round(24 + jitter(r, 0.4))}, 21 ${round(25 + jitter(r, 0.3))}`
+---
+
+<svg
+  class:list={["block overflow-visible", className]}
+  viewBox="0 0 30 27"
+  {...label ? { role: "img", "aria-label": label } : { "aria-hidden": "true" }}
+>
+  <g fill="none" stroke="var(--muted)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1">
+    <path d={screen}></path>
+    <path d={stand}></path>
+    <path d={foot}></path>
+  </g>
+</svg>

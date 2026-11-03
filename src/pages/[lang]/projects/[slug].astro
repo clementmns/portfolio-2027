@@ -1,0 +1,94 @@
+---
+import { render } from "astro:content"
+import { getRelativeLocaleUrl } from "astro:i18n"
+import Article from "@/components/layouts/article.astro"
+import Diagram from "@/components/pencil/diagram.astro"
+import { mdxComponents } from "@/components/pencil/mdx"
+import Section from "@/components/pencil/section.astro"
+import Shot from "@/components/pencil/shot.astro"
+import Overview from "@/components/ui/overview.astro"
+import WriteUp from "@/components/ui/write-up.astro"
+import { LOCALES, useTranslations, type Locale } from "@/i18n"
+import messages from "@/i18n/messages/projects.json"
+import { getProjects, projectSlug } from "@/lib/projects"
+import { sectionsOf } from "@/lib/toc"
+
+export async function getStaticPaths() {
+  const paths = []
+  for (const lang of Object.keys(LOCALES) as Locale[]) {
+    const projects = await getProjects(lang)
+    paths.push(
+      ...projects.map((project, i) => ({
+        params: { lang, slug: projectSlug(project) },
+        props: { project, previous: projects[i - 1], next: projects[i + 1] },
+      }))
+    )
+  }
+  return paths
+}
+
+const { project, previous, next } = Astro.props
+const lang = Astro.params.lang as Locale
+const slug = Astro.params.slug
+const t = useTranslations(lang, messages)
+const { title, lede, meta, shot, overview, links, diagram } = project.data
+const { Content, headings } = await render(project)
+const neighbour = (entry?: typeof project) =>
+  entry && {
+    title: entry.data.title,
+    href: getRelativeLocaleUrl(lang, `/projects/${projectSlug(entry)}`),
+  }
+
+// Rewritten projects (MDX) tell a story in their own "##" sections, with the
+// facts at the end ("at a glance"). Older ones are a single block of text,
+// shown under fixed sections after the facts.
+const sections = sectionsOf(headings)
+const isWriteUp = sections.length > 0
+
+// Same order as the sections below
+const toc = isWriteUp
+  ? [...sections, { id: "overview", title: t("glance") }]
+  : [
+      { id: "overview", title: t("overview") },
+      ...(diagram ? [{ id: "built", title: t("built") }] : []),
+      { id: "does", title: t("does") },
+    ]
+---
+
+<Article
+  lang={lang}
+  title={title}
+  meta={meta}
+  lede={lede}
+  toc={toc}
+  previous={neighbour(previous)}
+  next={neighbour(next)}
+  transitionName={`ptitle-${slug}`}
+>
+  {/* No shot: same gap under the lede as the experience pages */}
+  {shot ? <Shot image={shot.image} alt={shot.alt} caption={shot.caption} /> : <div class="mt-9" />}
+
+  {
+    isWriteUp ? (
+      <WriteUp lang={lang} overview={overview} links={links}>
+        <Content components={mdxComponents} />
+      </WriteUp>
+    ) : (
+      <>
+        <Section title={t("overview")} id="overview">
+          <Overview rows={overview} links={links} linksLabel={t("links")} />
+        </Section>
+        {diagram && (
+          <Section title={t("built")} id="built">
+            <Diagram slug={slug} lang={lang} label={diagram.label} caption={diagram.caption} />
+          </Section>
+        )}
+        <Section title={t("does")} id="does">
+          <div class="mt-5 [&_p]:mt-0 [&_p]:mb-4">
+            <Content />
+          </div>
+        </Section>
+      </>
+    )
+  }
+</Article>

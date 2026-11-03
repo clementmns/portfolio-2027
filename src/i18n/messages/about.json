@@ -1,0 +1,36 @@
+{
+  "en": {
+    "title": "About me",
+    "story": {
+      "origin": "I grew up in **Évreux**, in Normandy. Like a lot of kids, I mostly wanted to play Minecraft with my friends, but our games kept crashing, so I ended up setting up our own server on an **old computer** that was lying around the house. I spent whole evenings on it, adding plugins and mods. If someone asks me where my interest in this job comes from, I think it all goes back to that, to the pleasure of **making something work so other people can enjoy it**.",
+      "curious": "I’ve never really waited to be taught things. When a subject interests me, **I dig into it on my own**, usually in the evenings, and that’s how I learned React without anyone asking me to. My multimedia degree then taught me the other half of the job, which is **thinking about users before thinking about code**.",
+      "taste": "What do I like about this work? **Well-crafted interfaces**, first, the kind you use without a second thought. But I like understanding what happens underneath just as much, and the systems and networking classes I’m taking at school turned out to be far more interesting than I imagined. As for AI, it’s changing the job right in front of us. **I use Claude Code every day**, and rather than worrying about it, I find this moment exciting.",
+      "offline": "And when I’m not at a screen? Usually outside, **hiking** or running, which eventually took me all the way to the end of a **half marathon**. I also play **chess**, and I practised **kung fu** for years before stopping.",
+      "music": "Then there’s music, with the **trumpet** and the **kora**, a twenty-one-string harp from West Africa that few people know."
+    },
+    "illustrations": {
+      "evreux": "Évreux, where I grew up",
+      "computer": "My first server",
+      "hiking": "Hiking on Réunion Island",
+      "kora": "The kora",
+      "semi": "Half marathon, 21.097 km"
+    }
+  },
+  "fr": {
+    "title": "À propos",
+    "story": {
+      "origin": "J’ai grandi à **Évreux**, en Normandie. Comme beaucoup d’enfants, je voulais surtout jouer à Minecraft avec mes amis, mais nos parties plantaient sans arrêt, alors j’ai fini par installer notre propre serveur sur un **vieil ordinateur** qui traînait à la maison. J’y ai passé des soirées entières à ajouter des plugins et des mods. Si on me demande d’où vient mon envie de faire ce métier, je pense que tout part de là, du plaisir de **faire fonctionner quelque chose pour que d’autres en profitent**.",
+      "curious": "Je n’ai jamais vraiment attendu qu’on m’apprenne les choses. Quand un sujet m’intéresse, **je m’y mets de moi-même**, le plus souvent le soir, et c’est comme ça que j’ai appris React sans que personne ne me le demande. Le BUT MMI m’a ensuite appris l’autre moitié du métier, celle qui consiste à **penser aux utilisateurs avant de penser au code**.",
+      "taste": "Ce que j’aime dans ce travail ? Les **interfaces soignées**, d’abord, celles qu’on utilise sans même se poser de questions. Mais j’aime tout autant comprendre ce qui se passe en dessous, et les cours de systèmes et de réseau que je suis à l’école me plaisent bien plus que je ne l’aurais imaginé. Quant à l’IA, elle transforme le métier sous nos yeux. **J’utilise Claude Code tous les jours**, et plutôt que de m’en inquiéter, je trouve cette période passionnante.",
+      "offline": "Et quand je ne suis pas devant un écran ? Le plus souvent dehors, en **randonnée** ou en train de courir, ce qui m’a d’ailleurs mené jusqu’au bout d’un **semi-marathon**. Je joue aussi aux **échecs**, et j’ai pratiqué le **kung-fu** pendant des années avant d’arrêter.",
+      "music": "Il y a aussi la musique, avec la **trompette** et la **kora**, une harpe d’Afrique de l’Ouest à vingt et une cordes que peu de gens connaissent."
+    },
+    "illustrations": {
+      "evreux": "Évreux, où j’ai grandi",
+      "computer": "Mon premier serveur",
+      "hiking": "Randonnée à La Réunion",
+      "kora": "La kora",
+      "semi": "Semi-marathon, 21,097 km"
+    }
+  }
+}

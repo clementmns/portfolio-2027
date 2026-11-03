@@ -1,0 +1,29 @@
+---
+// © year on the left, contact links with their marks on the right (wraps
+// under on phones). ↗ marks the external sites, not the mail link.
+import Link from "@/components/pencil/link.astro"
+import IconLink from "@/components/ui/icon-link.astro"
+import { contact } from "@/data/contact"
+import { useTranslations, type Locale } from "@/i18n"
+import messages from "@/i18n/messages/layout.json"
+import { FileFilled, GithubFilled, LinkedinFilled, MailFilled } from "@/lib/icons"
+
+interface Props {
+  lang: Locale
+}
+
+const { lang } = Astro.props
+const t = useTranslations(lang, messages)
+const year = new Date().getFullYear() // build year (the site is static)
+---
+
+<footer class="mt-20 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3 text-[14px] text-muted">
+  <!-- llms.txt: plain text, so a full load instead of a router swap -->
+  <span>© {year} · <Link href="/llms.txt" data-astro-reload>llms.txt</Link></span>
+  <nav aria-label={t("footer.label")} class="flex gap-5">
+    <IconLink icon={GithubFilled} size={13}><Link href={contact.github}>GitHub</Link></IconLink>
+    <IconLink icon={LinkedinFilled} size={13}><Link href={contact.linkedin}>LinkedIn</Link></IconLink>
+    <IconLink icon={FileFilled} size={13}><Link href="/clement-omnes-resume.pdf" target="_blank" rel="noopener">{t("footer.resume")}</Link></IconLink>
+    <IconLink icon={MailFilled} size={14}><Link href={contact.email}>{t("footer.email")}</Link></IconLink>
+  </nav>
+</footer>

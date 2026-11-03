@@ -1,0 +1,132 @@
+---
+title: Pathpipe
+order: 1
+featured: true
+language: TypeScript
+link: { label: live, href: "https://pathpipe.app" }
+meta: In production · TypeScript, NestJS, Next.js
+lede: A job-application tracker for developers, live in production. At night it pulls postings from eight ATSs, ranks them against your profile and emails you the ones that actually fit.
+shot:
+  image: ../../../assets/projects/pathpipe.jpg
+  alt: Pathpipe home dashboard with application counts, today’s picks and weekly activity
+  caption: The home dashboard on pathpipe.app.
+overview:
+  - { key: Status, value: In production }
+  - { key: Scale, value: "200,000+ open postings from 5,200+ companies" }
+  - { key: Team, value: "Solo, with Pierre Gueroult on authentication" }
+  - { key: Stack, value: "TypeScript, NestJS, Next.js, PostgreSQL, Redis, BullMQ, TypeORM" }
+  - { key: Infra, value: "Turborepo, Docker, GitHub Actions, Dokploy" }
+  - { key: ATS, value: "Greenhouse, Lever, Ashby, Workday, Teamtailor, Personio, Recruitee, Workable" }
+links:
+  - { label: Visit site, href: "https://pathpipe.app" }
+---
+
+import kanban from "../../../assets/projects/pathpipe/kanban.jpg"
+import table from "../../../assets/projects/pathpipe/table.jpg"
+import onboarding from "../../../assets/projects/pathpipe/onboarding.jpg"
+import forYou from "../../../assets/projects/pathpipe/for-you.jpg"
+import profileWhere from "../../../assets/projects/pathpipe/profile-where.jpg"
+
+{/* Visuals: a <Shot> without image or video shows a striped placeholder with its alt.
+    Add image={…} (imported from src/assets) or video="/projects/pathpipe/….mp4" (public/). */}
+
+I’m looking for an internship for next summer, and a big part of the work is keeping track of where I stand with each posting. Which companies I’ve applied to, which ones haven’t replied yet, which ones I can forget about.
+
+I started with a spreadsheet, which lasted about a week. I tried Obsidian, then Notion. They’re great tools, but they aren’t built for job applications, which have a status, a company and a reply you’re waiting on. Since I can code, <Mark>I built the tool I was missing</Mark>, first for myself, then for other people. I built the authentication with Pierre Gueroult, and everything else on my own.
+
+## Tracking applications without a spreadsheet
+
+Each application has a company, a status and a priority. Pathpipe puts them on a kanban board with one column per status, so you can see at a glance where each one stands.
+
+<Shot image={kanban} alt="Applications kanban, with five postings in the Wishlist column, then the Applied, Interview and Offer columns" />
+
+When there are too many to fit on screen, you switch to the table view. You can also give each application a tier, S, A or B. It’s a priority I set myself, not a computed score.
+
+<Shot image={table} alt="Applications table view with company, position, location, status and tier" />
+
+If an application gets no reply after a delay I choose, it moves to “ghosted”. I don’t have to wonder any more whether to follow up or let it go.
+
+## Finding postings automatically
+
+To track applications, you first need postings, and I didn’t want to spend my evenings on LinkedIn. So Pathpipe goes and finds them on its own.
+
+For that, it needs to know what I’m looking for. Onboarding only asks for the role, the seniority, the contract type, the location or remote preference, and a CV if you want. The rest of the profile can be filled in later.
+
+<Shot
+  image={onboarding}
+  alt="Pathpipe onboarding, with fields, level and contract on the left and a live profile preview on the right"
+  caption="The profile preview updates with every choice."
+/>
+
+As soon as a posting comes in, Pathpipe sorts it by field and seniority based on its title. Postings are ranked by the job you’re after, not by whether a keyword happens to appear.
+
+<Note note="a score without a number">
+
+Each posting then gets a match score out of 100, but I never show it as a number, because <Mark>a 73 doesn’t mean anything</Mark> to the person reading it. The interface shows a category instead and, for each criterion, what fits and what doesn’t.
+
+</Note>
+
+<Shot
+  image={forYou}
+  alt="For you page, with today’s picks on the left and on the right a posting with its match broken down by criterion"
+  caption="Role, level, location and contract each get their own indicator."
+/>
+
+Only the contract and the location can rule a posting out. If I’m looking for an internship, a permanent job will never show up in my alerts. When I dismiss a posting, I can say why, and Pathpipe then suggests adjusting my profile, but never changes it without asking me.
+
+<Shot
+  image={profileWhere}
+  alt="Profile location settings, with work mode, countries, and the “I would move for the right job” and “Dealbreaker” toggles"
+  caption="One toggle makes location a dealbreaker, unless I’m open to moving."
+/>
+
+Email alerts only send the best-ranked postings.
+
+## Fetching postings without getting blocked
+
+<Note note="public APIs only">
+
+The first version read company career pages directly. It looked for structured JSON-LD data first, then parsed the HTML, and fell back to a headless browser as a last resort. It worked, but every page read that way meant another anti-bot challenge, more rate limits and a risk of getting the IP banned. <Mark>In the end I deleted all of it.</Mark> Today Pathpipe only reads the public JSON APIs of <Circle>eight ATSs</Circle>. A company without a public API isn’t covered, and that’s a deliberate choice.
+
+</Note>
+
+<Note note="one limit per vendor">
+
+Many ATSs give each customer their own subdomain, like `acme.jobs.personio.de` or `other.jobs.personio.de`. It looks like hundreds of different servers, but there’s really only <Circle>one</Circle>, with a single rate limit. So the HTTP client groups requests by vendor. It sends one at a time, waits a minimum delay between two (3 seconds for Personio, measured after getting a `429` error), and sets the vendor aside for the rest of the run as soon as its responses look like an anti-bot filter. `robots.txt` is always respected.
+
+</Note>
+
+<Note note="avoiding false matches">
+
+That leaves the question of which companies to query. No ATS publishes its customer list, so Pathpipe guesses board names and asks each API whether they exist. It only tries the company’s full name, never a generic word on its own. I’m fine with missing a few, because a missing company eventually gets noticed and added by hand, whereas a wrongly matched one can sit in the database without anyone ever catching it.
+
+</Note>
+
+<Mark>The pipeline doesn’t get blocked precisely because it never tries to get around a protection.</Mark> Every adapter was checked against a real board before being added. The ones we could never confirm, like BambooHR, Breezy or Jobvite, were removed rather than kept just in case.
+
+## Architecture
+
+<Note note="a simple setup">
+
+Pathpipe comes down to three parts, an API, a frontend and some workers. It doesn’t have thousands of users, and it doesn’t need them to be useful. Fewer servers means fewer things to monitor and a smaller bill.
+
+</Note>
+
+The NestJS API is the only thing that touches the PostgreSQL database, so business rules, validation and access control all live in one place. The Next.js frontend only talks to it through Server Actions, which means credentials never leave the server. The BullMQ workers run in their own processes. One sends emails, the other fetches postings overnight, when nobody is using the app.
+
+<Diagram
+  slug="pathpipe"
+  lang="en"
+  label="Pathpipe architecture diagram"
+  caption="The NestJS API is the only thing that touches the database. The frontend only talks to it through Server Actions, and the workers run on their own on BullMQ."
+/>
+
+All the code lives in a Turborepo monorepo. Database entities, queue contracts and email templates are shared between the apps. So when a type changes, the build fails everywhere it needs updating, before the mistake reaches production. If the load grows one day, I’ll split things up <Mark>based on what’s actually causing trouble</Mark>, rather than what might someday.
+
+## What’s left to do
+
+The biggest job is coverage. No adapter means no postings, and Google, Microsoft and Apple aren’t covered. Neither is Welcome to the Jungle, which has no public API, and for a student in France that gap really shows.
+
+Company discovery has blind spots too. A company whose board name doesn’t look like its real name slips through until someone adds it by hand. For Europe, the adapters already exist, but there’s still no starting list of companies.
+
+I’d also like to add aggregators like France Travail, the French public employment service, which offers around 300,000 French postings through a free API. It’s a different kind of source, searched by keyword and region rather than one board per company, and I still need to check that their terms allow republishing the postings.

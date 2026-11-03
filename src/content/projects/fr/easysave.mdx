@@ -1,0 +1,60 @@
+---
+title: EasySave
+order: 3
+featured: false
+language: C#
+link: { label: code, href: "https://github.com/clementmns/easysave" }
+meta: Projet CESI · C#, .NET, Avalonia
+lede: Un logiciel de sauvegarde en C# pour un éditeur fictif, livré version après version, avec une application de bureau, une interface terminal et un chiffrement des fichiers.
+overview:
+  - { key: Contexte, value: "Projet CESI de génie logiciel" }
+  - { key: Rôle, value: Développeur }
+  - { key: Équipe, value: "Quatre personnes, quatre semaines" }
+  - { key: Stack, value: "C#, .NET 10, Avalonia, xUnit, Docker" }
+  - { key: Livraison, value: "Binaires Windows, Linux et macOS publiés par GitHub Actions" }
+links:
+  - { label: Voir le code, href: "https://github.com/clementmns/easysave" }
+---
+
+Pour ce projet du CESI, on jouait l’équipe de développement de ProSoft, un éditeur de logiciels inventé pour l’occasion. ProSoft voulait un logiciel de sauvegarde, et les demandes arrivaient par versions. La première devait être une simple application console. La deuxième ajoutait une interface graphique, et la troisième l’exécution en parallèle, le chiffrement des fichiers et l’envoi des logs vers un serveur.
+
+On était quatre. J’ai posé la structure du projet et écrit les deux modes de sauvegarde, complète et différentielle. Je me suis aussi occupé de toute la partie logs, des fichiers prioritaires, de la traduction en cinq langues et de l’intégration continue.
+
+## Une version après l’autre
+
+La première version n’avait qu’une interface console, et tout le code était dans un seul projet. Quand la deuxième a demandé une interface graphique, j’ai sorti la logique de sauvegarde dans un projet à part, EasySave.Core, et l’application console est devenue EasySave.CLI. L’interface graphique s’est branchée sur le même cœur, donc <Mark>les deux interfaces sauvegardent avec exactement le même code</Mark>, et une correction faite dans le cœur profite aux deux.
+
+Pour l’interface graphique, on a pris Avalonia plutôt que WPF, parce que WPF ne tourne que sous Windows et qu’on voulait que l’application marche aussi sous Linux et macOS.
+
+<Diagram
+  slug="easysave"
+  lang="fr"
+  label="Schéma d’architecture d’EasySave"
+  caption="L’application de bureau et l’interface terminal partagent le même cœur. Chaque sauvegarde passe par l’ordonnanceur, et ses logs partent en local ou vers le serveur."
+/>
+
+## Les logs
+
+Chaque fichier copié, chaque fichier chiffré et chaque erreur produisent une ligne de log. Au départ on écrivait du JSON, puis ProSoft a demandé de pouvoir choisir le XML. J’ai donc mis chaque format dans sa propre classe, et le logger utilise celle qui correspond au réglage de l’utilisateur. Le logger est une bibliothèque séparée, EasyLog, qui ne dépend pas du reste d’EasySave.
+
+Avec la troisième version, les logs devaient aussi pouvoir partir vers un serveur central. J’ai écrit ce serveur, EasyLog.Server, qui reçoit les logs en TCP et les écrit sur disque, et je l’ai mis dans un conteneur Docker. L’utilisateur peut garder ses logs en local, les envoyer au serveur, ou faire les deux.
+
+Comme plusieurs sauvegardes tournent maintenant en même temps, plusieurs threads écrivent dans les logs à la fois. J’ai protégé l’écriture avec un verrou qui laisse passer plusieurs lectures en parallèle mais une seule écriture, pour que deux lignes ne se mélangent jamais dans le même fichier.
+
+## Les fichiers prioritaires
+
+Dans la troisième version, l’utilisateur peut dire quelles extensions comptent le plus pour lui, par exemple les .pdf ou les .docx. Tant qu’un fichier prioritaire attend d’être copié, dans n’importe quelle sauvegarde en cours, les autres fichiers patientent. <Mark>Si une sauvegarde est coupée au bout de cinq minutes, les documents importants sont déjà copiés.</Mark>
+
+Il y a aussi une limite pour les gros fichiers. Au-delà d’une taille réglable, ils passent un par un, pour qu’une sauvegarde de vidéos ne prenne pas toute la bande passante pendant que les autres attendent. Et si un logiciel métier choisi par l’utilisateur est ouvert, toutes les sauvegardes se mettent en pause et reprennent quand il se ferme.
+
+## Le chiffrement
+
+Le chiffrement est fait par CryptoSoft, un petit outil séparé qu’EasySave lance pour chaque fichier. Ce n’est pas moi qui l’ai écrit. Le risque, c’était que n’importe quel programme sur la machine puisse l’appeler pour chiffrer n’importe quoi. Pour l’éviter, EasySave signe l’heure de l’appel avec une clé RSA, et CryptoSoft refuse tout appel dont la signature n’est pas valide ou qui date de plus de deux secondes. Un seul CryptoSoft tourne à la fois sur la machine, et les autres demandes attendent leur tour.
+
+## La livraison
+
+J’ai mis en place deux workflows GitHub Actions. Le premier compile le projet et lance les tests sur chaque pull request, et on ne pouvait pas fusionner tant qu’ils ne passaient pas. Le second se déclenche quand on pose un tag de version. Il refait les mêmes vérifications, puis publie les binaires pour Windows, Linux et macOS, en x64 et en ARM, dans une release GitHub. Chaque version rendue à ProSoft correspond donc à un tag et à des binaires testés.
+
+## Avec du recul
+
+Je ne reprendrais pas Avalonia. Il fait le travail pour tourner sur les trois systèmes, mais on a eu du mal à obtenir une interface agréable, et le résultat reste assez daté. Si je refaisais le projet, j’essaierais un framework d’interface C# plus récent, quitte à passer un peu de temps au début pour le comparer aux autres.

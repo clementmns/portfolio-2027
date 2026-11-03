@@ -1,0 +1,29 @@
+---
+// One static file (dist/404.html) that the server sends for any unknown URL,
+// so it can't know the visitor's language: English first, then French, each
+// line with its own link home.
+import MainLayout from "@/components/layouts/main.astro"
+import Link from "@/components/pencil/link.astro"
+import PageTitle from "@/components/ui/page-title.astro"
+import { LOCALES, useTranslations, type Locale } from "@/i18n"
+import messages from "@/i18n/messages/not-found.json"
+
+const en = useTranslations("en", messages)
+const locales = Object.keys(LOCALES) as Locale[]
+---
+
+<MainLayout lang="en" title={`${en("title")} · Clément Omnès`} description={en("text")} noindex>
+  <PageTitle lang="en" title={en("title")} back={false} />
+  <div class="mt-8">
+    {
+      locales.map((lang) => {
+        const t = useTranslations(lang, messages)
+        return (
+          <p lang={lang} class="mt-0 mb-3">
+            {t("text")} <Link href={`/${lang}/`}>{t("home")}</Link>
+          </p>
+        )
+      })
+    }
+  </div>
+</MainLayout>

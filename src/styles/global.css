@@ -1,0 +1,240 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+    --paper: #fcfcfb;
+    --ink: #111111;
+    --copy: #444444;
+    --muted: rgba(0, 0, 0, 0.45);
+    --pencil: #a3a6ab;
+    --line: rgba(0, 0, 0, 0.07);
+    --card: #ffffff;
+    --outline: #e4e4e2;
+    --pen: #2f4fb8;
+    --raised:
+        0 0 0 1px var(--outline), 0 0 16px rgba(0, 0, 0, 0.04),
+        0 16px 36px -14px rgba(0, 0, 0, 0.22);
+    --raised-hover:
+        0 0 0 1px var(--outline), 0 0 20px rgba(0, 0, 0, 0.05),
+        0 24px 48px -16px rgba(0, 0, 0, 0.26);
+    color-scheme: light;
+}
+
+.dark {
+    --paper: #121212;
+    --ink: #ededed;
+    --copy: #b5b5b5;
+    --muted: rgba(255, 255, 255, 0.48);
+    --pencil: #666a70;
+    --line: rgba(255, 255, 255, 0.08);
+    --card: #1d1d1f;
+    --outline: #303033;
+    --pen: #8ea4ff;
+    --raised:
+        0 0 0 1px var(--outline), 0 0 16px rgba(0, 0, 0, 0.3),
+        0 16px 36px -14px rgba(0, 0, 0, 0.7);
+    --raised-hover:
+        0 0 0 1px var(--outline), 0 0 20px rgba(0, 0, 0, 0.35),
+        0 24px 48px -16px rgba(0, 0, 0, 0.8);
+    color-scheme: dark;
+}
+
+@theme inline {
+    --color-paper: var(--paper);
+    --color-ink: var(--ink);
+    --color-copy: var(--copy);
+    --color-muted: var(--muted);
+    --color-pencil: var(--pencil);
+    --color-line: var(--line);
+    --color-card: var(--card);
+    --color-pen: var(--pen);
+    --font-sans: var(--font-google-sans);
+    --font-serif: var(--font-literata);
+    --font-mono: var(--font-geist-mono);
+    --shadow-raised: var(--raised);
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --animate-digit: digit 0.5s var(--ease-out-expo);
+
+    @keyframes digit {
+        from {
+            translate: 0 0.6em;
+            opacity: 0;
+            filter: blur(2px);
+        }
+    }
+}
+
+@layer base {
+    html {
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    body {
+        @apply bg-paper font-sans text-[16px] leading-6 text-copy antialiased;
+        font-weight: 460;
+        letter-spacing: -0.09px;
+    }
+    :focus-visible {
+        @apply rounded-[2px] outline-2 outline-offset-3 outline-pen;
+    }
+    ::selection {
+        background-color: var(--ink);
+        color: var(--paper);
+    }
+}
+
+@layer components {
+    .pl {
+        @apply relative inline-block cursor-pointer whitespace-nowrap text-ink transition-transform duration-120 active:translate-y-px;
+    }
+    p .pl {
+        display: inline;
+    }
+    p .pl:active {
+        translate: none;
+        top: 1px;
+    }
+    .pl > svg:last-child {
+        @apply pointer-events-none absolute -bottom-1 -left-px h-1.5 w-[calc(100%+2px)] overflow-visible;
+    }
+    .in:is([data-enter] > *) {
+        animation: enter 0.6s ease-out var(--d, 0ms) backwards;
+    }
+    .w {
+        white-space: nowrap;
+    }
+    .c {
+        display: inline-block;
+    }
+    .c.glued {
+        display: inline;
+    }
+    .in :is(.c, .u) {
+        animation: char 0.45s var(--ease-out-expo)
+            calc(var(--d, 0ms) + var(--i) * var(--s, 10) * 1ms) backwards;
+    }
+    @keyframes enter {
+        from {
+            opacity: 0;
+            filter: blur(6px);
+        }
+    }
+    @keyframes char {
+        from {
+            opacity: 0;
+            translate: 0 0.4em;
+        }
+    }
+
+    .row-link {
+        @apply cursor-pointer font-medium text-black after:absolute after:inset-0 dark:text-white;
+    }
+    .row-arrow {
+        @apply ml-0.5 text-muted transition-[translate,color] duration-300 ease-(--ease-out-expo) group-hover:text-ink;
+    }
+    .group:hover .row-arrow {
+        translate: 2px 0;
+    }
+
+    .pl .ink {
+        stroke-dasharray: 1 2;
+        stroke-dashoffset: 1;
+        transition: stroke-dashoffset 0.5s var(--ease-out-expo);
+    }
+    .pl:hover .ink,
+    .pl:focus-visible .ink {
+        stroke-dashoffset: 0;
+    }
+
+    .rule .rl {
+        stroke-dasharray: 1 1;
+        stroke-dashoffset: 1;
+        transition: stroke-dashoffset 0.9s cubic-bezier(0.65, 0, 0.35, 1)
+            var(--d, 0ms);
+    }
+    .rule.in .rl {
+        stroke-dashoffset: 0;
+    }
+
+    .ph {
+        @apply grid aspect-video place-items-center p-3 text-center text-muted;
+        background:
+            repeating-linear-gradient(
+                135deg,
+                transparent 0 9px,
+                var(--line) 9px 10px
+            ),
+            var(--card);
+    }
+
+    @media (hover: hover) {
+        .list-focus li {
+            transition: opacity 0.25s ease;
+        }
+        .list-focus:has(li:hover) li:not(:hover) {
+            opacity: 0.4;
+        }
+    }
+}
+
+::view-transition-old(root) {
+    animation: vt-out 0.18s ease both;
+}
+::view-transition-new(root) {
+    animation: vt-in 0.38s var(--ease-out-expo) 0.04s both;
+}
+@keyframes vt-out {
+    to {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+}
+@keyframes vt-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+::view-transition-group(*.ptitle) {
+    animation-duration: 0.5s;
+    animation-timing-function: var(--ease-out-expo);
+}
+::view-transition-old(*.ptitle),
+::view-transition-new(*.ptitle) {
+    height: 100%;
+    object-fit: contain;
+}
+.ptitle-vt {
+    view-transition-class: ptitle;
+}
+
+html.vt-theme::view-transition-old(root),
+html.vt-theme::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+html.vt-theme [data-astro-transition-scope] {
+    view-transition-name: none !important;
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    [data-enter] > :not(.in) {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after,
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+        transition: none !important;
+    }
+    .rule .rl {
+        stroke-dashoffset: 0;
+    }
+}

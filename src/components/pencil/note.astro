@@ -1,0 +1,21 @@
+---
+// Paragraph with a short note in the right margin, modeled on benji.org.
+// Wide screens: the note sits beside the paragraph, vertically centered.
+// Narrow screens: it goes under the paragraph, centered.
+// Usage in MDX: <Note note="un éditeur, un serveur">…paragraph…</Note>
+interface Props {
+  note: string // a few words: a skimming reader only reads these
+}
+
+const { note } = Astro.props
+---
+
+<div class="relative">
+  <slot />
+  <!-- aside, not p: the content wrapper's [&_p] margins must not apply -->
+  <aside
+    class="mb-6 text-center font-serif text-[19px] leading-[1.15] text-balance text-ink/70 italic select-none min-[1081px]:absolute min-[1081px]:top-1/2 min-[1081px]:left-full min-[1081px]:mb-0 min-[1081px]:w-56 min-[1081px]:translate-x-8 min-[1081px]:-translate-y-1/2 min-[1081px]:text-left"
+  >
+    {note}
+  </aside>
+</div>

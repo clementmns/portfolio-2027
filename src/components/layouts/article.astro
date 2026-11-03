@@ -1,0 +1,71 @@
+---
+// Page with a table of contents: project and experience pages.
+// Title, muted meta line, lede, then the page body (slot) and previous/next links.
+import MainLayout from "@/components/layouts/main.astro"
+import Link from "@/components/pencil/link.astro"
+import PageTitle from "@/components/ui/page-title.astro"
+import Toc from "@/components/ui/toc.astro"
+import { useTranslations, type Locale } from "@/i18n"
+import messages from "@/i18n/messages/projects.json"
+import type { TocItem } from "@/lib/toc"
+
+type Neighbour = { title: string; href: string }
+
+interface Props {
+  lang: Locale
+  title: string
+  meta?: string
+  lede: string
+  toc: TocItem[]
+  previous?: Neighbour
+  next?: Neighbour
+  transitionName?: string // see page-title.astro
+}
+
+const { lang, title, meta, lede, toc, previous, next, transitionName } = Astro.props
+const t = useTranslations(lang, messages)
+---
+
+<MainLayout lang={lang} title={`${title} · Clément Omnès`} description={lede}>
+  <Toc lang={lang} label={t("toc")} title={title} items={toc} />
+  <PageTitle lang={lang} title={title} back={false} transitionName={transitionName} />
+  {meta && <p class="mt-2 mb-0 text-[14px] text-muted">{meta}</p>}
+  <p class="mt-2.5 mb-0 text-[17px] leading-[26px] text-muted">{lede}</p>
+
+  <slot />
+
+  <!-- data-prev / data-next: arrow-key shortcuts (script below) -->
+  <nav class="mt-14 flex justify-between gap-4 border-t border-line pt-4 text-muted">
+    <span>
+      {
+        previous && (
+          <>
+            {t("previous")} <Link href={previous.href} data-prev>{previous.title}</Link>
+          </>
+        )
+      }
+    </span>
+    <span>
+      {
+        next && (
+          <>
+            {t("next")} <Link href={next.href} data-next>{next.title}</Link>
+          </>
+        )
+      }
+    </span>
+  </nav>
+</MainLayout>
+
+<script>
+  import { navigate } from "astro:transitions/client"
+  import { onShortcut } from "@/lib/shortcut"
+
+  // Arrow keys: previous / next page (not while a screenshot is zoomed)
+  const follow = (selector: string) => {
+    const link = document.querySelector<HTMLAnchorElement>(selector)
+    if (link && !document.querySelector("dialog[open]")) navigate(link.href)
+  }
+  onShortcut("ArrowLeft", () => follow("[data-prev]"))
+  onShortcut("ArrowRight", () => follow("[data-next]"))
+</script>

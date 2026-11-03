@@ -1,0 +1,58 @@
+---
+// Apprenticeship and school pages: told like project write-ups, without the screenshot
+import { getEntries, render } from "astro:content"
+import { getRelativeLocaleUrl } from "astro:i18n"
+import Article from "@/components/layouts/article.astro"
+import { mdxComponents } from "@/components/pencil/mdx"
+import WriteUp from "@/components/ui/write-up.astro"
+import { LOCALES, useTranslations, type Locale } from "@/i18n"
+import messages from "@/i18n/messages/projects.json"
+import { experienceSlug, getExperiences } from "@/lib/experiences"
+import { projectSlug } from "@/lib/projects"
+import { sectionsOf } from "@/lib/toc"
+
+export async function getStaticPaths() {
+  const paths = []
+  for (const lang of Object.keys(LOCALES) as Locale[]) {
+    const experiences = await getExperiences(lang)
+    paths.push(
+      ...experiences.map((experience, i) => ({
+        params: { lang, slug: experienceSlug(experience) },
+        props: { experience, previous: experiences[i - 1], next: experiences[i + 1] },
+      }))
+    )
+  }
+  return paths
+}
+
+const { experience, previous, next } = Astro.props
+const lang = Astro.params.lang as Locale
+const t = useTranslations(lang, messages)
+const { title, lede, meta, overview, links, projects } = experience.data
+const { Content, headings } = await render(experience)
+const related = (await getEntries(projects)).map((project) => ({
+  title: project.data.title,
+  href: getRelativeLocaleUrl(lang, `/projects/${projectSlug(project)}`),
+}))
+const neighbour = (entry?: typeof experience) =>
+  entry && {
+    title: entry.data.title,
+    href: getRelativeLocaleUrl(lang, `/experience/${experienceSlug(entry)}`),
+  }
+---
+
+<Article
+  lang={lang}
+  title={title}
+  meta={meta}
+  lede={lede}
+  toc={[...sectionsOf(headings), { id: "overview", title: t("glance") }]}
+  previous={neighbour(previous)}
+  next={neighbour(next)}
+>
+  <div class="mt-9">
+    <WriteUp lang={lang} overview={overview} links={links} related={related}>
+      <Content components={mdxComponents} />
+    </WriteUp>
+  </div>
+</Article>
