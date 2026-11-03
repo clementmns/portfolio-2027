@@ -7,9 +7,8 @@
       "lead": "Software engineering student at {cesi} and apprentice at {r3mscore}, where I build with Java and React and design the platform’s generative AI features. I like starting from a real need and turning it into a product people actually use.",
       "search": "Looking for an internship abroad {dates}, lasting 12 weeks, or 17 weeks for a research internship.",
       "dates": "between May and October 2027",
-      "contact": "Find me on {github} and {linkedin}, read my {resume}, or {hello}.",
+      "contact": "Find me on {github} and {linkedin}, read my {resume}, or email me at {email}.",
       "resume": "resume",
-      "hello": "say hello",
       "more": "More about me"
     },
     "experience": "experience",
@@ -29,9 +28,8 @@
       "lead": "Étudiant ingénieur en informatique au {cesi} et alternant chez {r3mscore}, où je développe en Java et React et conçois les fonctionnalités d’IA générative de la plateforme. J’aime partir d’un besoin réel et en faire un produit que les gens utilisent vraiment.",
       "search": "Je cherche un stage à l’étranger {dates}, de 12 semaines, ou de 17 semaines s’il s’agit d’un stage de recherche.",
       "dates": "entre mai et octobre 2027",
-      "contact": "Retrouvez-moi sur {github} et {linkedin}, lisez mon {resume}, ou {hello}.",
+      "contact": "Retrouvez-moi sur {github} et {linkedin}, lisez mon {resume}, ou écrivez-moi à {email}.",
       "resume": "CV",
-      "hello": "écrivez-moi",
       "more": "En savoir plus sur moi"
     },
     "experience": "expérience",

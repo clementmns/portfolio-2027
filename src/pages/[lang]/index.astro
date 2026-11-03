@@ -197,9 +197,12 @@ const structuredData = {
                         </Link>
                     </IconLink>
                 ),
-                hello: (
+                // The address in plain text: mailto: opens nothing for webmail users
+                email: (
                     <IconLink icon={MailFilled} size={15}>
-                        <Link href={contact.email}>{t("intro.hello")}</Link>
+                        <Link href={contact.email}>
+                            {contact.email.replace("mailto:", "")}
+                        </Link>
                     </IconLink>
                 ),
             })}
