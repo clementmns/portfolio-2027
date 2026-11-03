@@ -1,6 +1,29 @@
 ---
-// Static build: Astro emits a meta-refresh page (301 = instant, 302 adds a 2s delay)
-import { defaultLocale } from "@/i18n"
+// "/" has no content of its own: it sends visitors to the locale their browser
+// prefers. Without JavaScript, the noscript refresh falls back to the default one.
+import { LOCALES, defaultLocale } from "@/i18n"
 
-return Astro.redirect(`/${defaultLocale}/`, 301)
+const locales = Object.keys(LOCALES)
+const fallback = `/${defaultLocale}/`
 ---
+
+<!doctype html>
+<html lang={defaultLocale}>
+  <head>
+    <meta charset="utf-8" />
+    <title>Clément Omnès</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={new URL(fallback, Astro.site)} />
+    <script is:inline define:vars={{ locales, defaultLocale }}>
+      // "fr-FR" → "fr"; the first preferred language the site has wins
+      const match = (navigator.languages ?? [navigator.language])
+        .map((tag) => tag.split("-")[0].toLowerCase())
+        .find((code) => locales.includes(code))
+      location.replace(`/${match ?? defaultLocale}/`)
+    </script>
+    <noscript><meta http-equiv="refresh" content={`0;url=${fallback}`} /></noscript>
+  </head>
+  <body>
+    <a href={fallback}>clementomnes.dev</a>
+  </body>
+</html>
