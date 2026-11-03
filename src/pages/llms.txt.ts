@@ -34,7 +34,8 @@ export const GET: APIRoute = async ({ site }) => {
     "## Projects",
     "",
     ...projects.map(
-      (p) => `- [${p.data.title}](${url(`/en/projects/${projectSlug(p)}/`)}): ${p.data.lede}`
+      (p) =>
+        `- [${p.data.title}](${url(`/en/projects/${projectSlug(p)}/`)}): ${p.data.language}. ${p.data.lede}`
     ),
     "",
     "## Experience",
@@ -46,6 +47,7 @@ export const GET: APIRoute = async ({ site }) => {
     "",
     "## Contact",
     "",
+    `- [Resume](${url("/clement-omnes-resume.pdf")}): CV as a PDF`,
     `- [GitHub](${contact.github})`,
     `- [LinkedIn](${contact.linkedin})`,
     `- Email: ${contact.email.replace("mailto:", "")}`,
