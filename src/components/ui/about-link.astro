@@ -18,7 +18,7 @@ const { lang } = Astro.props
 const t = useTranslations(lang, messages)
 ---
 
-<a href={getRelativeLocaleUrl(lang, "/about")} class="about-link group">
+<a href={getRelativeLocaleUrl(lang, "/about")} class="about-link group" data-meteor-link>
   <span class="mini">
     <Image src={hike} alt="" width={96} class="block size-full object-cover" />
   </span>
@@ -51,3 +51,7 @@ const t = useTranslations(lang, messages)
     }
   }
 </style>
+
+<script>
+  import "@/scripts/meteor-impact"
+</script>
