@@ -6,12 +6,12 @@ import iutLogo from "@/assets/previews/univ-rouen-logo.png";
 
 type Entry = {
   title: string;
-  slug: string; // page under /experience/
-  site: string; // the company / school site, opened by the name
-  logo: ImageMetadata; // square
-  category: string; // grey, after the name
+  slug: string;
+  site: string;
+  logo: ImageMetadata;
+  category: string;
   dates: string;
-  description: string; // role first, then one sentence
+  description: string;
 };
 
 const r3mscore = {
@@ -26,10 +26,8 @@ const cesi = {
   site: "https://www.cesi.fr",
   logo: cesiLogo,
 };
-// Université de Rouen Normandie mark, cropped from its color logo
 const iut = { slug: "iut", site: "https://www.univ-rouen.fr", logo: iutLogo };
 
-// Home: "experience"
 export const experience: Record<Locale, Entry[]> = {
   en: [
     {

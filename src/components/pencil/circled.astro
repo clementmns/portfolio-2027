@@ -1,10 +1,6 @@
 ---
-// Words circled by hand, like a date circled in a notebook: a wobbly pencil
-// ring in pen blue, drawn in when it enters the screen (.in, see
-// src/scripts/draw-in.ts). A new ring on every build. Stays on one line.
 import { loop } from "@/lib/pencil"
 
-// Square viewBox stretched over the words (a fixed margin around them)
 const d = loop(Math.random, 1)
 ---
 
@@ -18,15 +14,13 @@ const d = loop(Math.random, 1)
   @reference "@/styles/global.css";
 
   @layer components {
-    /* The ring is drawn once on screen (.in) */
     .circled {
-      @apply relative mr-[0.5em] ml-[0.25em] inline-block whitespace-nowrap text-ink; /* room for the ring, clear of the punctuation around */
+      @apply relative mr-[0.5em] ml-[0.25em] inline-block whitespace-nowrap text-ink;
     }
     .circled > svg {
-      /* The ring fills 92% of this box (see loop() in pencil.ts): this margin
-         puts it about 7px outside the words, whatever their width */
+      /* NOTE: the ring fills 92% of this box (see loop() in pencil.ts), so this margin puts it about 7px outside the words. */
       @apply pointer-events-none absolute -top-2 left-[calc(-4.35%-7.6px)] overflow-visible;
-      /* plain CSS: in a component <style>, the "+" of h-[calc(100%+16px)] gets lost */
+      /* NOTE: plain CSS: in a component <style>, the "+" of h-[calc(100%+16px)] gets lost. */
       height: calc(100% + 16px);
       width: calc(108.7% + 15.2px);
     }
@@ -44,7 +38,6 @@ const d = loop(Math.random, 1)
       stroke-dashoffset: 0;
     }
 
-    /* In running text, flows like a word (see .pl in global.css) */
     :global(p) .circled {
       display: inline;
     }

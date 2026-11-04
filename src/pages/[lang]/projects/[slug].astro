@@ -39,13 +39,10 @@ const neighbour = (entry?: typeof project) =>
     href: getRelativeLocaleUrl(lang, `/projects/${projectSlug(entry)}`),
   }
 
-// Rewritten projects (MDX) tell a story in their own "##" sections, with the
-// facts at the end ("at a glance"). Older ones are a single block of text,
-// shown under fixed sections after the facts.
+// NOTE: MDX projects bring their own ## sections and end with the facts; older ones are one block shown under fixed sections.
 const sections = sectionsOf(headings)
 const isWriteUp = sections.length > 0
 
-// Same order as the sections below
 const toc = isWriteUp
   ? [...sections, { id: "overview", title: t("glance") }]
   : [
@@ -65,7 +62,6 @@ const toc = isWriteUp
   next={neighbour(next)}
   transitionName={`ptitle-${slug}`}
 >
-  {/* No shot: same gap under the lede as the experience pages */}
   {shot ? <Shot image={shot.image} alt={shot.alt} caption={shot.caption} /> : <div class="mt-9" />}
 
   {

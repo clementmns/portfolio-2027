@@ -5,7 +5,7 @@ import Computer from "@/components/pencil/computer.astro"
 import Kora from "@/components/pencil/kora.astro"
 import PageTitle from "@/components/ui/page-title.astro"
 import StoryFigure from "@/components/ui/story-figure.astro"
-// Évreux cathedral, Félix Potuit, public domain (Wikimedia Commons)
+// NOTE: Évreux cathedral, Félix Potuit, public domain (Wikimedia Commons).
 import evreux from "@/assets/about/evreux.jpg"
 import reunionHike from "@/assets/about/reunion-hike.jpg"
 import semiMarathon from "@/assets/about/semi-marathon.jpg"
@@ -24,17 +24,16 @@ const seo = useTranslations(lang, seoMessages)
 type Figure = {
   caption: keyof (typeof messages)["en"]["illustrations"]
   side: "left" | "right"
-  image?: ImageMetadata // photo (placeholder while missing)
-  Sketch?: typeof Kora | typeof Computer // or a pencil drawing
+  image?: ImageMetadata
+  Sketch?: typeof Kora | typeof Computer
   tilt?: number
 }
 type Paragraph = {
   key: keyof (typeof messages)["en"]["story"]
-  figures: Figure[] // one per side at most
+  figures: Figure[]
 }
 
-// Photos for places and moments, pencil sketches for objects.
-// A photo spans two rows, so the next paragraph's figure goes on the other side.
+// NOTE: a photo spans two rows, so the next paragraph puts its figure on the other side.
 const story: Paragraph[] = [
   {
     key: "origin",
@@ -49,7 +48,6 @@ const story: Paragraph[] = [
   { key: "music", figures: [{ caption: "kora", side: "left", Sketch: Kora }] },
 ]
 
-// "**word**" in the messages: odd segments are bold
 const segments = (text: string) => text.split(/\*\*(.+?)\*\*/)
 ---
 
@@ -60,11 +58,6 @@ const segments = (text: string) => text.split(/\*\*(.+?)\*\*/)
 >
   <PageTitle lang={lang} title={t("title")} />
 
-  <!-- Wide screens: one grid (left gutter, text, right gutter) breaking out of the
-       550px column. Paragraph n sits in row n; its illustration spans rows n and n+1,
-       so it hangs beside the next paragraph instead of pushing the text down
-       (sides alternate, so two illustrations never share a gutter cell).
-       Smaller screens: each illustration sits under its paragraph, on its side. -->
   <div
     class="mt-[30px] flex flex-col gap-8 lg:-mx-[160px] lg:grid lg:grid-cols-[120px_1fr_120px] lg:items-start lg:gap-x-10"
   >
@@ -76,13 +69,11 @@ const segments = (text: string) => text.split(/\*\*(.+?)\*\*/)
               i % 2 ? <strong class="font-semibold">{text}</strong> : text
             )}
           </p>
-          {/* small screens: the paragraph's figures share one row under it */}
           <div class="flex items-start lg:contents">
           {figures.map((figure) => (
             <div
               class:list={[
                 "lg:row-start-(--row) lg:self-start lg:pt-1",
-                // sketches are short and stay beside their paragraph
                 !figure.Sketch && "lg:row-span-2",
                 figure.side === "left" ? "lg:col-start-1" : "ml-auto lg:col-start-3 lg:ml-0",
               ]}

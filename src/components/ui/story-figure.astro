@@ -1,17 +1,11 @@
 ---
-// Illustration next to a paragraph of the About story (in the side gutter on
-// wide screens, under the paragraph on small ones).
-// Photo: an instant-film print (square photo, cream frame with a wide bottom
-// border holding the caption), slightly tilted. Striped placeholder until the
-// photo exists.
-// Sketch: pass a pencil drawing as the default slot; no frame around it.
 import type { ImageMetadata } from "astro"
 import { Image } from "astro:assets"
 
 interface Props {
   caption: string
   image?: ImageMetadata
-  tilt?: number // degrees
+  tilt?: number
 }
 
 const { caption, image, tilt = -2 } = Astro.props
@@ -41,9 +35,6 @@ const sketch = Astro.slots.has("default")
 }
 
 <style>
-  /* Real instant-film proportions: thin even border on three sides, a wide one
-     at the bottom. The frame stays cream in both themes (it's paper), only
-     dimmed a little in dark mode so it doesn't glare. */
   .print {
     --frame: #fbfaf6;
     padding: 7px 7px 0;
@@ -68,7 +59,6 @@ const sketch = Astro.slots.has("default")
     overflow: hidden;
     background: #1c1c1c;
   }
-  /* Film look: a bit warmer and softer than the original, with a faint gloss */
   .photo :global(img) {
     filter: saturate(0.9) contrast(1.04) sepia(0.08);
   }

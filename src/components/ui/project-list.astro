@@ -1,9 +1,4 @@
 ---
-// Projects as a plain index: name -> + language, lede, links (GitHub links get
-// the GitHub mark). The whole row opens the project page (see .row-link), the
-// links stay clickable above it.
-// With a mouse, hovering a row shows its screenshot next to the cursor
-// (rows without a screenshot show nothing).
 import type { CollectionEntry } from "astro:content"
 import { Image } from "astro:assets"
 import { getRelativeLocaleUrl } from "astro:i18n"
@@ -17,7 +12,7 @@ import { projectSlug } from "@/lib/projects"
 interface Props {
   lang: Locale
   projects: CollectionEntry<"projects">[]
-  enter?: boolean // rows arrive one by one (home page only, see draw-in.ts)
+  enter?: boolean
 }
 
 const { lang, projects, enter = false } = Astro.props
@@ -68,7 +63,6 @@ const { lang, projects, enter = false } = Astro.props
 </ul>
 
 <style>
-  /* Follows the cursor (--x/--y set by the script below); mouse only */
   .preview {
     display: none;
   }
@@ -104,8 +98,6 @@ const { lang, projects, enter = false } = Astro.props
 </style>
 
 <script>
-  // The preview trails the cursor a little (eased each frame) instead of
-  // sticking to it; reduced motion: it sticks.
   function init() {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches
     document.querySelectorAll<HTMLElement>("[data-project-list]").forEach((list) => {
@@ -127,7 +119,6 @@ const { lang, projects, enter = false } = Astro.props
         frame = moving ? requestAnimationFrame(step) : 0
       }
 
-      // Enter: jump to the cursor so the preview doesn't fly in from afar
       list.addEventListener("pointerenter", (event) => {
         x = targetX = event.clientX
         y = targetY = event.clientY

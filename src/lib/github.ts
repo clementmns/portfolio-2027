@@ -1,5 +1,3 @@
-// GitHub contribution calendar, fetched once at build time (public page, no token)
-
 export interface Contributions {
   total: number
   weeks: number
@@ -19,7 +17,7 @@ async function load(user: string): Promise<Contributions | null> {
     if (!response.ok) return null
     const html = await response.text()
 
-    // Each cell: <td … id="contribution-day-component-{weekday}-{week}" data-level="0-4" …>
+    // NOTE: scraped markup, one cell per day: <td … id="contribution-day-component-{weekday}-{week}" data-level="0-4" …>
     const days = [...html.matchAll(/<td[^>]*ContributionCalendar-day[^>]*>/g)].flatMap(([td]) => {
       const position = td.match(/contribution-day-component-(\d)-(\d+)/)
       const level = td.match(/data-level="(\d)"/)
@@ -35,7 +33,6 @@ async function load(user: string): Promise<Contributions | null> {
       days,
     }
   } catch {
-    // Offline build: the link simply has no preview card
     return null
   }
 }

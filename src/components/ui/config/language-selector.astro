@@ -10,13 +10,10 @@ interface Props {
 const { lang } = Astro.props
 const locales = Object.keys(LOCALES) as Locale[]
 const next = locales[(locales.indexOf(lang) + 1) % locales.length]
-// Same page in the next locale: /en/about -> /fr/about
 const href = Astro.url.pathname.replace(/^\/[^/]+/, `/${next}`)
 ---
 
-<!-- A real link (not a button): works without JS. Shows the current language
-     (like the theme button shows the current theme); screen readers and the
-     tooltip get the target language, named in that language. -->
+<!-- NOTE: a real link, not a button, so it works without JS. -->
 <a
   href={href}
   hreflang={next}

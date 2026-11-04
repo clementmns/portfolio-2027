@@ -1,6 +1,4 @@
-// Filled marks, in the same [tag, attrs] shape as @hugeicons/core-free-icons so
-// <Icon> renders them (the free Hugeicons set only has outline icons).
-// GitHub and LinkedIn paths: Simple Icons (CC0).
+// NOTE: same [tag, attrs] shape as @hugeicons/core-free-icons so <Icon> renders them (the free set has no filled icons). GitHub and LinkedIn paths: Simple Icons (CC0).
 
 export const GithubFilled = [
   [
@@ -22,7 +20,6 @@ export const LinkedinFilled = [
   ],
 ] as const
 
-// Page with a folded corner and two text lines cut out (the CV link)
 export const FileFilled = [
   [
     "path",
@@ -34,7 +31,6 @@ export const FileFilled = [
   ],
 ] as const
 
-// Envelope: body plus flap, with a thin gap along the fold
 export const MailFilled = [
   [
     "path",

@@ -35,9 +35,6 @@ const seo = useTranslations(lang, seoMessages);
 const featured = (await getProjects(lang)).filter((p) => p.data.featured);
 const contributions = await getContributions("clementmns");
 
-// Structured data (schema.org): tells search engines who the site is about and
-// which profiles are the same person (sameAs). WebSite gives the site its name
-// in results instead of the bare domain.
 const home = new URL(`/${lang}/`, Astro.site).href;
 const structuredData = {
     "@context": "https://schema.org",
@@ -84,8 +81,6 @@ const structuredData = {
         is:inline
         set:html={JSON.stringify(structuredData)}
     />
-    <!-- Meteor: at the right end of the name line, centered on it (the padding keeps
-       the text clear of it); 2px pixels, 3px on wide screens -->
     <div class="relative pr-20 lg:pr-28" data-enter>
         <div data-meteor class="pointer-events-none absolute -top-5 right-0 size-16 lg:-top-9 lg:size-24">
             <Meteor />
@@ -95,7 +90,6 @@ const structuredData = {
     </div>
 
     <div class="mt-7 [&_p]:mt-0 [&_p]:mb-4" data-enter>
-        <!-- What a recruiter must see first: the internship, its dates circled -->
         <p>
             {t("intro.search", {
                 dates: <Circled>{t("intro.dates")}</Circled>,
@@ -124,7 +118,6 @@ const structuredData = {
         </p>
         <p>
             {t("intro.contact", {
-                // Each contact link has its mark just before the word
                 github: (
                     <IconLink icon={GithubFilled} size={14}>
                         {contributions ? (
@@ -185,7 +178,7 @@ const structuredData = {
                         </PreviewLink>
                     </IconLink>
                 ),
-                // New tab: a PDF, not a page the client router can swap in
+                // NOTE: new tab, a PDF is not a page the client router can swap in.
                 resume: (
                     <IconLink icon={FileFilled} size={14}>
                         <Link
@@ -197,8 +190,7 @@ const structuredData = {
                         </Link>
                     </IconLink>
                 ),
-                // The address in plain text: mailto: opens nothing for webmail users.
-                // email_off: Cloudflare leaves it alone (its decoder doesn't rerun after a router swap)
+                // NOTE: the address in plain text, mailto: opens nothing for webmail users. email_off: Cloudflare's decoder doesn't rerun after a router swap.
                 email: (
                     <>
                         <!--email_off-->

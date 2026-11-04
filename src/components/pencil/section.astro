@@ -1,17 +1,15 @@
 ---
-// Section with a serif italic title and a pencil rule that draws in on scroll
 import Heading from "@/components/pencil/heading.astro"
 
 interface Props {
   title: string
-  id?: string // anchor target for the table of contents
-  enter?: boolean // the title arrives like the text (home page only, see draw-in.ts)
+  id?: string
+  enter?: boolean
 }
 
 const { title, id, enter = false } = Astro.props
 ---
 
-<!-- scroll-mt: anchor jumps land below the header -->
 <section id={id} class="mt-13 scroll-mt-24">
   <div data-enter={enter || undefined}>
     <Heading seed={title}>{title}</Heading>

@@ -1,6 +1,4 @@
 ---
-// GitHub-style grid of the last weeks: one column per week, one row per weekday.
-// Cells pop in column by column when the parent card gets [data-open].
 import type { Contributions } from "@/lib/github"
 
 interface Props {
@@ -13,7 +11,7 @@ const CELL = 10
 const STEP = 13
 const first = contributions.weeks - weeks
 const days = contributions.days.filter((day) => day.week >= first)
-const OPACITY = [0.09, 0.3, 0.5, 0.75, 1] // level 0: faint grey (ink), then --pen
+const OPACITY = [0.09, 0.3, 0.5, 0.75, 1]
 ---
 
 <svg

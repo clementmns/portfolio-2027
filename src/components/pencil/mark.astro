@@ -1,6 +1,4 @@
 ---
-// Highlighter stroke behind a key phrase, swept in when it reaches the screen
-// (.in, set by src/scripts/draw-in.ts)
 ---
 
 <mark class="mark"><slot /></mark>
@@ -9,12 +7,10 @@
   @reference "@/styles/global.css";
 
   @layer components {
-    /* Highlighted phrase: a pen-tinted band on the lower part of the line, swept
-       left to right (across line breaks too) when it enters the screen (.in) */
     .mark {
       margin-inline: -0.12em;
-      padding-inline: 0.12em; /* band slightly wider than the words, like a marker */
-      color: var(--ink); /* darker than the running text */
+      padding-inline: 0.12em;
+      color: var(--ink);
       background: linear-gradient(
           color-mix(in oklab, var(--pen) 34%, transparent),
           color-mix(in oklab, var(--pen) 34%, transparent)

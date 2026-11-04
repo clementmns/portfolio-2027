@@ -1,6 +1,5 @@
 ---
-// "/" has no content of its own: it sends visitors to the locale their browser
-// prefers. Without JavaScript, the noscript refresh falls back to the default one.
+// NOTE: without JavaScript, the noscript refresh falls back to the default locale.
 import { LOCALES, defaultLocale } from "@/i18n"
 
 const locales = Object.keys(LOCALES)
@@ -15,7 +14,6 @@ const fallback = `/${defaultLocale}/`
     <meta name="robots" content="noindex" />
     <link rel="canonical" href={new URL(fallback, Astro.site)} />
     <script is:inline define:vars={{ locales, defaultLocale }}>
-      // "fr-FR" → "fr"; the first preferred language the site has wins
       const match = (navigator.languages ?? [navigator.language])
         .map((tag) => tag.split("-")[0].toLowerCase())
         .find((code) => locales.includes(code))

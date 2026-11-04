@@ -1,6 +1,4 @@
 ---
-// Page with a table of contents: project and experience pages.
-// Title, muted meta line, lede, then the page body (slot) and previous/next links.
 import MainLayout from "@/components/layouts/main.astro"
 import Link from "@/components/pencil/link.astro"
 import PageTitle from "@/components/ui/page-title.astro"
@@ -19,7 +17,7 @@ interface Props {
   toc: TocItem[]
   previous?: Neighbour
   next?: Neighbour
-  transitionName?: string // see page-title.astro
+  transitionName?: string
 }
 
 const { lang, title, meta, lede, toc, previous, next, transitionName } = Astro.props
@@ -34,7 +32,6 @@ const t = useTranslations(lang, messages)
 
   <slot />
 
-  <!-- data-prev / data-next: arrow-key shortcuts (script below) -->
   <nav class="mt-14 flex justify-between gap-4 border-t border-line pt-4 text-muted">
     <span>
       {
@@ -61,7 +58,6 @@ const t = useTranslations(lang, messages)
   import { navigate } from "astro:transitions/client"
   import { onShortcut } from "@/lib/shortcut"
 
-  // Arrow keys: previous / next page (not while a screenshot is zoomed)
   const follow = (selector: string) => {
     const link = document.querySelector<HTMLAnchorElement>(selector)
     if (link && !document.querySelector("dialog[open]")) navigate(link.href)

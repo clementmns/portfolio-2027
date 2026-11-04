@@ -1,8 +1,4 @@
 ---
-// Architecture diagram drawn in pencil at build time (port of drawDiagram from the draft).
-// Hovering a box highlights its connections (script below).
-// On screen, arrows draw in one after another (.rule / .rl, like section rules)
-// and, if the spec has a flow, a dot travels along it.
 import { diagrams, type Text } from "@/data/diagrams"
 import type { Locale } from "@/i18n"
 import { box, jitter, rng, round as n } from "@/lib/pencil"
@@ -32,7 +28,6 @@ const nodes = spec.nodes.map((node) => {
     w,
     h,
     kind,
-    // Two offset boxes behind the main one
     stack:
       kind === "stack"
         ? [box(r, x + 8, y - 8, w, h, 1), box(r, x + 4, y - 4, w, h, 1)]
@@ -44,7 +39,6 @@ const nodes = spec.nodes.map((node) => {
   }
 })
 
-// Point where the line from the box center towards (tx, ty) leaves the box
 type Rect = { x: number; y: number; w: number; h: number }
 function clip(b: Rect, tx: number, ty: number): [number, number] {
   const cx = b.x + b.w / 2
@@ -77,13 +71,11 @@ const edges = spec.edges.map(({ from, to, label, bend }) => {
     cy = (p1[1] + p2[1]) / 2 + jitter(r, 3)
   }
 
-  // Arrow head
   const angle = Math.atan2(p2[1] - cy, p2[0] - cx)
   const L = 7
   const h1 = [p2[0] - L * Math.cos(angle - 0.45), p2[1] - L * Math.sin(angle - 0.45)]
   const h2 = [p2[0] - L * Math.cos(angle + 0.45), p2[1] - L * Math.sin(angle + 0.45)]
 
-  // Label next to the middle of the curve
   const content = text(label)
   const mx = 0.25 * p1[0] + 0.5 * cx + 0.25 * p2[0]
   const my = 0.25 * p1[1] + 0.5 * cy + 0.25 * p2[1]
@@ -112,7 +104,6 @@ const edges = spec.edges.map(({ from, to, label, bend }) => {
   }
 })
 
-// Path of the travelling dot: each edge oriented along the flow, joined end to start
 const flow = spec.flow
   ?.slice(1)
   .map((to, i) => {
@@ -139,7 +130,6 @@ const flow = spec.flow
       {
         edges.map((edge, i) => (
           <g class="edge" data-from={edge.from} data-to={edge.to}>
-            {/* each arrow starts 180ms after the previous one, its head once the line is drawn */}
             <path class="rl" pathLength="1" style={`--d: ${i * 180}ms`} d={edge.curve} stroke="var(--muted)" stroke-width="1" />
             <path class="rl" pathLength="1" style={`--d: ${i * 180 + 600}ms`} d={edge.head} stroke="var(--muted)" stroke-width="1" />
             {edge.labelAttrs && (
@@ -203,7 +193,6 @@ const flow = spec.flow
 </figure>
 
 <script>
-  // Hovering a box highlights it, its connections and the boxes at their other end
   document.addEventListener("astro:page-load", () => {
     document.querySelectorAll<SVGElement>("[data-diagram]").forEach((svg) => {
       const nodes = [...svg.querySelectorAll<SVGElement>(".node")]
@@ -236,7 +225,6 @@ const flow = spec.flow
   @reference "@/styles/global.css";
 
   @layer components {
-    /* Diagram: hovering a box traces its connections */
     .dg :is(.node, .edge) {
       transition: opacity 0.25s ease;
     }
@@ -250,8 +238,6 @@ const flow = spec.flow
       stroke: var(--ink);
     }
 
-    /* Dot travelling along a diagram's flow, once the arrows are drawn: moves for
-       2.6s, then rests, on a 6s loop. Hidden while not running (and with reduced motion). */
     .dg .flow {
       opacity: 0;
     }

@@ -33,7 +33,7 @@ const experiences = defineCollection({
   schema: z.object({
     title: z.string(),
     order: z.number(),
-    meta: z.string(), // role or degree, and dates
+    meta: z.string(),
     lede: z.string(),
     overview: z.array(z.object({ key: z.string(), value: z.string() })),
     links: z.array(linkSchema).default([]),

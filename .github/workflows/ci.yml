@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # Before setup-node, so its pnpm cache can find the binary
+      # NOTE: before setup-node, so its pnpm cache can find the binary
       - uses: pnpm/action-setup@v6
         with:
           version: 11

@@ -1,6 +1,4 @@
 ---
-// Pencil ring drawn around a keyword when it reaches the screen. Reuses the
-// section rule animation (.rule / .rl in global.css, src/scripts/draw-in.ts).
 import { ring, rng, seedOf } from "@/lib/pencil"
 
 const text = await Astro.slots.render("default")
@@ -15,7 +13,7 @@ const d = ring(rng(seedOf(text)), 50, 50, 46, 3)
     preserveAspectRatio="none"
     aria-hidden="true"
   >
-    <!-- non-scaling-stroke: the ring is stretched to the word, the line stays even -->
+    <!-- NOTE: non-scaling-stroke: the ring is stretched to the word, the line stays even. -->
     <path
       class="rl"
       d={d}

@@ -1,9 +1,4 @@
 ---
-// "Back to …" link of the about, projects and project / experience pages.
-// Rendered as "Back to home"; on a project or experience page, the script
-// below retargets it to the list the visitor came from (home, projects or
-// about, see src/scripts/visits.ts) and renames it with the labels below.
-// Esc follows it too.
 import { getRelativeLocaleUrl } from "astro:i18n"
 import Link from "@/components/pencil/link.astro"
 import { useTranslations, type Locale } from "@/i18n"
@@ -33,19 +28,17 @@ const t = useTranslations(lang, messages)
 
   const link = () => document.querySelector<HTMLAnchorElement>("[data-back]")
 
-  // Point the link (and its label) at the target
   document.addEventListener("astro:page-load", () => {
     const back = link()
     if (!back) return
     const target = backTarget()
-    const name = target.slice(4).replace(/\/$/, "") || "home" // "projects", "about", "home"
+    const name = target.slice(4).replace(/\/$/, "") || "home"
     back.href = target
     const label = back.dataset[`label${name[0].toUpperCase()}${name.slice(1)}`]
     const text = back.querySelector("[data-back-label]")
     if (label && text) text.textContent = label
   })
 
-  // A plain click goes back in the history (cmd / ctrl + click: new tab as usual)
   document.addEventListener("click", (event) => {
     const back = (event.target as Element).closest<HTMLAnchorElement>("[data-back]")
     if (!back || event.metaKey || event.ctrlKey) return
@@ -53,7 +46,6 @@ const t = useTranslations(lang, messages)
     goBack(back)
   })
 
-  // Esc: back, unless it is closing a zoomed screenshot
   onShortcut("Escape", () => {
     const back = link()
     if (back && !document.querySelector("dialog[open]")) goBack(back)

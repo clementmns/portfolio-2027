@@ -1,11 +1,9 @@
 ---
-// Serif italic title with a pencil rule that draws in on scroll.
-// Used by Section, and as the h2 of MDX write-ups (where MDX passes the id).
 import { line, rng, seedOf } from "@/lib/pencil"
 
 interface Props {
   id?: string
-  seed?: string // same seed, same rule
+  seed?: string
 }
 
 const { id, seed = id ?? "" } = Astro.props

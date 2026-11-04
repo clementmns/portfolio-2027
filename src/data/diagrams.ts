@@ -10,7 +10,6 @@ type DiagramNode = {
   h: number;
   label: Text;
   sub?: Text;
-  // "stack": several boxes behind each other, "external": dashed box
   kind?: "stack" | "external";
 };
 
@@ -18,7 +17,6 @@ type DiagramEdge = {
   from: string;
   to: string;
   label?: Text;
-  // Curve around the right side by this many px (for edges going back up)
   bend?: number;
 };
 
@@ -26,7 +24,6 @@ export type Diagram = {
   height: number;
   nodes: DiagramNode[];
   edges: DiagramEdge[];
-  // Node ids a dot travels through, in order, along existing edges (either direction)
   flow?: string[];
 };
 
@@ -109,7 +106,6 @@ export const diagrams: Record<string, Diagram> = {
       },
       { from: "wk", to: "cp", label: "JSON" },
     ],
-    // A posting: fetched from an ATS, picked up by a worker, sent as an alert
     flow: ["cp", "wk", "ml"],
   },
   breezy: {
@@ -175,7 +171,6 @@ export const diagrams: Record<string, Diagram> = {
       },
       { from: "sv", to: "cl", label: "WebSocket, SSE, Web Push", bend: 52 },
     ],
-    // A request: in through the gateway, handled by a service, pushed back live
     flow: ["cl", "gw", "sv", "cl"],
   },
   easysave: {

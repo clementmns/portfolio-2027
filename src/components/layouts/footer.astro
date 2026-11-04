@@ -1,6 +1,4 @@
 ---
-// © year on the left, contact links with their marks on the right (wraps
-// under on phones). ↗ marks the external sites, not the mail link.
 import Link from "@/components/pencil/link.astro"
 import IconLink from "@/components/ui/icon-link.astro"
 import { contact } from "@/data/contact"
@@ -14,11 +12,12 @@ interface Props {
 
 const { lang } = Astro.props
 const t = useTranslations(lang, messages)
-const year = new Date().getFullYear() // build year (the site is static)
+// NOTE: static site: this is the build year.
+const year = new Date().getFullYear()
 ---
 
 <footer class="mt-20 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3 text-[14px] text-muted">
-  <!-- llms.txt: plain text, so a full load instead of a router swap -->
+  <!-- NOTE: llms.txt is plain text, so a full page load instead of a router swap. -->
   <span>© {year} · <Link href="/llms.txt" data-astro-reload>llms.txt</Link></span>
   <nav aria-label={t("footer.label")} class="flex gap-5">
     <IconLink icon={GithubFilled} size={13}><Link href={contact.github}>GitHub</Link></IconLink>

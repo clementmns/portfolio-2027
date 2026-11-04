@@ -22,7 +22,7 @@ const ICONS = { light: Sun03Icon, dark: Moon02Icon, system: ComputerIcon }
   {
     THEMES.map((theme, i) => {
       const next = THEMES[(i + 1) % THEMES.length]
-      // Only the icon matching <html data-theme> is shown (pure CSS, no flash)
+      // NOTE: pure CSS from <html data-theme>, so no flash.
       return (
         <span
           class:list={[
@@ -64,7 +64,6 @@ const ICONS = { light: Sun03Icon, dark: Moon02Icon, system: ComputerIcon }
     const apply = () => window.applyTheme(next)
     const button = document.querySelector("[data-theme-selector]")
 
-    // No visible change (e.g. system -> light on a light OS) or no API: no animation
     const willBeDark =
       next === "dark" ||
       (next === "system" && matchMedia("(prefers-color-scheme: dark)").matches)
@@ -73,7 +72,6 @@ const ICONS = { light: Sun03Icon, dark: Moon02Icon, system: ComputerIcon }
       return
     }
 
-    // Circular reveal from the button
     const b = button.getBoundingClientRect()
     const x = b.left + b.width / 2
     const y = b.top + b.height / 2
@@ -89,13 +87,12 @@ const ICONS = { light: Sun03Icon, dark: Moon02Icon, system: ComputerIcon }
     transition.finished.finally(() => root.classList.remove("vt-theme"))
   }
 
-  // Delegated once: the button element is replaced on each navigation
+  // NOTE: delegated once: the button is replaced on each navigation.
   document.addEventListener("click", (event) => {
     if ((event.target as Element).closest("[data-theme-selector]")) cycleTheme()
   })
   onShortcut("T", cycleTheme)
 
-  // Follow OS changes while in system mode
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
     if (current() === "system") window.applyTheme("system")
   })

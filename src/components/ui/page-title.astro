@@ -1,13 +1,12 @@
 ---
-// "Back" link + big serif title shared by the about, projects and project pages
 import BackLink from "@/components/ui/back-link.astro"
 import type { Locale } from "@/i18n"
 
 interface Props {
   lang: Locale
   title: string
-  back?: boolean // false when the page puts the link elsewhere (see toc.astro)
-  transitionName?: string // morphs from the project name in lists
+  back?: boolean
+  transitionName?: string
 }
 
 const {
@@ -22,8 +21,7 @@ const titleClass =
 
 {back && <BackLink lang={lang} class="mb-9" />}
 {
-  // Any transition directive gives the element a view-transition-name,
-  // so only project titles (which morph from the list) get one
+  // NOTE: any transition directive gives the element a view-transition-name, so only project titles get one.
   transitionName ? (
     <h1
       class={`${titleClass} ptitle-vt`}

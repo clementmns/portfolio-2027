@@ -1,26 +1,21 @@
 ---
-// Slightly tilted screenshot or screen recording with a pencil frame
-// (or a striped placeholder showing the alt text while the asset is missing).
-// Used as the project hero and between paragraphs of MDX write-ups.
 import type { ImageMetadata } from "astro"
 import { getImage, Image } from "astro:assets"
 import { box, rng, seedOf } from "@/lib/pencil"
 
 interface Props {
   image?: ImageMetadata
-  video?: string // path under public/, e.g. "/projects/pathpipe/feed.mp4" (16:9)
+  video?: string
   alt: string
   caption?: string
 }
 
 const { image, video, alt, caption } = Astro.props
 
-// Frame drawn in the image's own proportions, then stretched to its size
 const W = 500
 const H = image ? Math.round((W * image.height) / image.width) : Math.round((W * 9) / 16)
 const frame = box(rng(seedOf(alt)), 7, 7, W, H, 1.4)
 
-// Full-size version, opened on click (script below)
 const full = image && (await getImage({ src: image, width: image.width }))
 ---
 
@@ -38,7 +33,6 @@ const full = image && (await getImage({ src: image, width: image.width }))
           />
         </button>
       ) : video ? (
-        // Muted loop, like a GIF: no controls needed
         <video
           src={video}
           aria-label={alt}
@@ -70,12 +64,10 @@ const full = image && (await getImage({ src: image, width: image.width }))
   {caption && <figcaption class="mt-3.5 text-muted">{caption}</figcaption>}
 </figure>
 
-
 <style>
   @reference "@/styles/global.css";
 
   @layer components {
-    /* Tilted screenshot */
     .shot {
       transform: rotate(-0.6deg);
       transition: transform 0.5s var(--ease-out-expo);
@@ -105,11 +97,10 @@ const full = image && (await getImage({ src: image, width: image.width }))
 </style>
 
 <style is:global>
-  /* Global: the zoom dialog is created by the script below, outside this template */
+  /* NOTE: global: the zoom dialog is created by the script, outside this template. */
   @reference "@/styles/global.css";
 
   @layer components {
-    /* Screenshot opened full size: fades and grows in from the page */
     .zoom {
       @apply m-0 h-dvh max-h-none w-screen max-w-none cursor-zoom-out border-0 bg-transparent p-4 min-[1081px]:p-10;
     }
@@ -141,9 +132,7 @@ const full = image && (await getImage({ src: image, width: image.width }))
 </style>
 
 <script>
-  // Click a screenshot to see it full size. One dialog per page, created on
-  // first use (the router swaps <body>, so it is rebuilt after navigating).
-  // <dialog> handles focus, Esc and the backdrop.
+  // NOTE: the router swaps <body>, so the dialog is rebuilt on first use after each navigation.
   let zoom: HTMLDialogElement | undefined
 
   document.addEventListener("click", (event) => {
@@ -153,7 +142,7 @@ const full = image && (await getImage({ src: image, width: image.width }))
       zoom = document.createElement("dialog")
       zoom.className = "zoom"
       zoom.append(document.createElement("img"))
-      zoom.addEventListener("click", () => zoom?.close()) // click anywhere to close
+      zoom.addEventListener("click", () => zoom?.close())
       document.body.append(zoom)
     }
     const img = zoom.querySelector("img")!

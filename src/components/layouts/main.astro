@@ -12,7 +12,7 @@ interface Props {
   lang: Locale
   title?: string
   description?: string
-  noindex?: boolean // 404: kept out of search, no canonical or language twins
+  noindex?: boolean
 }
 
 const {
@@ -24,17 +24,15 @@ const {
 
 const t = useTranslations(lang, messages)
 
-// Same page in every locale: /en/about -> /fr/about
 const pathSuffix = Astro.url.pathname.replace(/^\/[^/]+/, "")
 const alternates = (Object.keys(LOCALES) as Locale[]).map((locale) => ({
   locale,
   href: new URL(`/${locale}${pathSuffix}`, Astro.site ?? Astro.url).href,
 }))
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href
-// Share image, one per locale (public/og/, 1200x630). Crawlers need an absolute URL
+// NOTE: crawlers need an absolute URL.
 const ogImage = new URL(`/og/${lang}.png`, Astro.site ?? Astro.url).href
 
-// Open Graph wants language_TERRITORY
 const OG_LOCALES: Record<Locale, string> = { en: "en_US", fr: "fr_FR" }
 ---
 
@@ -45,7 +43,7 @@ const OG_LOCALES: Record<Locale, string> = { en: "en_US", fr: "fr_FR" }
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
-    <!-- Link previews (LinkedIn, Slack, X…). X reads og:* when twitter:* is missing -->
+    <!-- NOTE: X reads og:* when twitter:* is missing. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Clément Omnès" />
     <meta property="og:title" content={title} />
@@ -86,7 +84,7 @@ const OG_LOCALES: Record<Locale, string> = { en: "en_US", fr: "fr_FR" }
       href="/favicon-dark.svg"
       media="(prefers-color-scheme: dark)"
     />
-    <!-- iOS home screen and bookmarks (Safari ignores SVG icons there) -->
+    <!-- NOTE: Safari ignores SVG icons for the home screen and bookmarks. -->
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <Font cssVariable="--font-google-sans" preload />
     <Font cssVariable="--font-literata" preload />
@@ -104,7 +102,7 @@ const OG_LOCALES: Record<Locale, string> = { en: "en_US", fr: "fr_FR" }
       media="(prefers-color-scheme: dark)"
       content={THEME_COLOR.dark}
     />
-    <!-- Inline + blocking so the theme is applied before first paint (no flash) -->
+    <!-- NOTE: inline and blocking, so the theme applies before first paint (no flash). -->
     <script is:inline define:vars={{ THEME_COLOR }}>
       window.applyTheme = (theme) => {
         const prefersDark = matchMedia("(prefers-color-scheme: dark)").matches
@@ -112,7 +110,6 @@ const OG_LOCALES: Record<Locale, string> = { en: "en_US", fr: "fr_FR" }
         const root = document.documentElement
         root.classList.toggle("dark", isDark)
         root.dataset.theme = theme
-        // Forced theme: both theme-color metas use its color; system: one per media
         document.getElementById("theme-color-light").content =
           THEME_COLOR[theme === "system" ? "light" : theme]
         document.getElementById("theme-color-dark").content =
@@ -123,13 +120,12 @@ const OG_LOCALES: Record<Locale, string> = { en: "en_US", fr: "fr_FR" }
         return stored === "light" || stored === "dark" ? stored : "system"
       }
       window.applyTheme(storedTheme())
-      // ClientRouter replaces <html> attributes on each navigation: re-apply
+      // NOTE: ClientRouter replaces <html> attributes on each navigation.
       document.addEventListener("astro:after-swap", () =>
         window.applyTheme(storedTheme())
       )
     </script>
     <ClientRouter />
-    <!-- Page-specific head tags (structured data on the home page) -->
     <slot name="head" />
   </head>
   <body>
@@ -139,8 +135,6 @@ const OG_LOCALES: Record<Locale, string> = { en: "en_US", fr: "fr_FR" }
     >
       {t("skipToMain")}
     </a>
-    <!-- Content fades into the paper color as it scrolls under the top edge
-         (the header sits above it, so it is never faded) -->
     <div
       aria-hidden="true"
       class="pointer-events-none fixed inset-x-0 top-0 z-20 h-[calc(64px+env(safe-area-inset-top,0px))] bg-linear-to-b from-paper to-transparent"

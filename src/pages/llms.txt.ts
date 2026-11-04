@@ -1,6 +1,4 @@
-// /llms.txt: a Markdown map of the site for AI agents (format: llmstxt.org).
-// Built from the content collections, so a new project or experience shows up
-// here on its own. English only: the French pages mirror it under /fr/.
+// NOTE: English only: the French pages mirror it under /fr/.
 import type { APIRoute } from "astro"
 import { contact } from "@/data/contact"
 import { useTranslations } from "@/i18n"
@@ -14,7 +12,6 @@ export const GET: APIRoute = async ({ site }) => {
   const projects = await getProjects("en")
   const experiences = await getExperiences("en")
 
-  // Same intro as the home page, with the link placeholders as plain names
   const lead = t("intro.lead", { cesi: "CESI", r3mscore: "R3mScore" }).join("")
   const search = t("intro.search", { dates: t("intro.dates") }).join("")
 

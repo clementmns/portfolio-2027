@@ -1,13 +1,12 @@
 ---
-// Renders a Hugeicons icon (data from @hugeicons/core-free-icons) as inline SVG.
-// The package ships React-style attributes (strokeWidth, key), so convert them here.
+// NOTE: the package ships React-style attributes (strokeWidth, key), converted here.
 type IconData = readonly (readonly [string, Readonly<Record<string, string | number>>])[]
 
 interface Props {
   icon: IconData
   size?: number
   class?: string
-  inline?: boolean // sits in a line of text instead of a flex row
+  inline?: boolean
 }
 
 const { icon, size = 18, class: className, inline = false } = Astro.props

@@ -1,15 +1,11 @@
 ---
-// "Back" link + table of contents, modeled on benji.org.
-// Wide screens: both pinned to the left of the page. Narrow screens: the link
-// sits above the title as usual and the table of contents is hidden.
-// Behavior (fade-in, page title, active section): the script below.
 import BackLink from "@/components/ui/back-link.astro"
 import type { Locale } from "@/i18n"
 
 interface Props {
   lang: Locale
   label: string
-  title: string // page title, shown above the list once the page is scrolled
+  title: string
   items: { id: string; title: string }[]
 }
 
@@ -20,7 +16,6 @@ const text = "text-[13px] leading-[1.2] tracking-[-0.04px] text-muted"
 <aside class="min-[1081px]:fixed min-[1081px]:top-20 min-[1081px]:left-20">
   <BackLink lang={lang} class="mb-9 min-[1081px]:mb-0" />
   {
-    // A table of contents only helps on pages with enough sections
     items.length >= 3 && (
       <nav
         aria-label={label}
@@ -52,22 +47,15 @@ const text = "text-[13px] leading-[1.2] tracking-[-0.04px] text-muted"
 </aside>
 
 <script>
-  // Same behavior as benji.org. The page title shows up at the top of the list
-  // once the real one has scrolled away; the active section is the last one
-  // whose top has passed 128px from the top of the viewport (at the very
-  // bottom of the page, the last one: short final sections never reach that
-  // line). None yet: the page title is active.
-  // Section positions are measured once, then again whenever the page changes
-  // size (images loading, window resized): scrolling only compares numbers.
   let nav: HTMLElement | null = null
   let links: HTMLAnchorElement[] = []
-  let tops: number[] = [] // each section's distance from the top of the page
-  let bottom = 0 // past this scroll position, the last section is active
+  let tops: number[] = []
+  let bottom = 0
   let active: number | undefined
 
   function measure() {
     tops = links.map((link) => {
-      // hash is percent-encoded: "#décisions" comes back as "#d%C3%A9cisions"
+      // NOTE: the hash is percent-encoded: "#décisions" comes back as "#d%C3%A9cisions".
       const section = document.getElementById(decodeURIComponent(link.hash.slice(1)))
       return section ? section.getBoundingClientRect().top + scrollY : Infinity
     })
@@ -79,7 +67,7 @@ const text = "text-[13px] leading-[1.2] tracking-[-0.04px] text-muted"
     if (!nav) return
     nav.toggleAttribute("data-scrolled", scrollY > 100)
     const next = scrollY > bottom ? links.length - 1 : tops.findLastIndex((top) => top - scrollY < 128)
-    if (next === active) return // nothing to change in the DOM
+    if (next === active) return
     active = next
     links.forEach((link, i) => {
       if (i === active) link.setAttribute("aria-current", "location")
@@ -100,7 +88,8 @@ const text = "text-[13px] leading-[1.2] tracking-[-0.04px] text-muted"
     active = undefined
     nav.querySelector("[data-toc-top]")?.addEventListener("click", () => scrollTo(0, 0))
     measure()
-    resized.observe(document.body) // the router replaces <body> on navigation
-    nav.toggleAttribute("data-ready", true) // fade in once the state is right
+    // NOTE: the router replaces <body> on navigation.
+    resized.observe(document.body)
+    nav.toggleAttribute("data-ready", true)
   })
 </script>

@@ -1,39 +1,33 @@
 import { animate as tween } from "motion"
 import { animate } from "motion/mini"
 
-// Home -> about: the meteor flies onto the "More about me" link and bursts into
-// a wave of pixels that covers the screen; the about page loads underneath,
-// then the crater clears from the impact point and uncovers it.
-// The pixels live on a tiny canvas (one canvas pixel per cell) scaled up with
-// image-rendering: pixelated, so a frame costs a few thousand bytes, any screen.
-
 const reduced = matchMedia("(prefers-reduced-motion: reduce)")
-const HEAD = { x: 10 / 32, y: 22 / 32 } // meteor head in its 32x32 box (meteor.astro)
-const HEADING = 135 // the meteor points down-left: head - tail = (-20.5, 20.5)
+// NOTE: HEAD and HEADING follow the meteor drawn in meteor.astro.
+const HEAD = { x: 10 / 32, y: 22 / 32 }
+const HEADING = 135
 const BAYER = [
   [0, 8, 2, 10],
   [12, 4, 14, 6],
   [3, 11, 1, 9],
   [15, 7, 13, 5],
 ]
-// The meteor's colors, hot to cool: each cell of the crater cools down
-// through them during the time it stays on screen
 const COLORS = ["#fff4cf", "#ffd166", "#ff9f43", "#ff6b6b", "#c56cf0", "#7c5cff"]
-const JITTER = 0.2 // dithered offset of each cell's distance, so the fronts are ragged
-const CURVE = 1.6 // >1: both fronts burst out fast, then slow down near the edges
-const COVER = 0.6 // seconds for the crater to cover the screen (then the page swaps)
-const CLEAR = 0.7 // seconds for the clearing to uncover the new page
+const JITTER = 0.2
+const CURVE = 1.6
+const COVER = 0.6
+const CLEAR = 0.7
 
 type Wave = {
   canvas: HTMLCanvasElement
   image: ImageData
-  lit: Float32Array // when each cell lights up (s after the impact)
-  gone: Float32Array // when it disappears (s after the clearing starts)
-  life: Float32Array // how long it should stay on screen: its colors span that
-  clock: number // s since the impact
-  clearing?: number // clock value when the clearing started
+  lit: Float32Array
+  gone: Float32Array
+  life: Float32Array
+  clock: number
+  clearing?: number
 }
-let layer: HTMLElement | undefined // fixed layer on <html>, outside the swapped <body>
+// NOTE: lives on <html>, outside <body>, so it survives the router swapping the body.
+let layer: HTMLElement | undefined
 let wave: Wave | undefined
 
 const rgb = (hex: string) => {
@@ -48,7 +42,7 @@ const box = (style: Partial<CSSStyleDeclaration>) => {
 }
 
 type Running = { stop: () => void }
-let running: Running[] = [] // tweens that draw on the layer
+let running: Running[] = []
 
 function removeLayer() {
   for (const animation of running) animation.stop()
@@ -57,11 +51,9 @@ function removeLayer() {
   running = []
 }
 
-// One cell per canvas pixel; both fronts reach a cell by its distance from
-// the impact plus its Bayer offset
 function createWave(x: number, y: number): Wave {
   const cell = Math.round(Math.min(24, Math.max(12, Math.min(innerWidth, innerHeight) / 30)))
-  // slack under the bottom edge for mobile toolbars that resize the viewport
+  // NOTE: extra height for mobile toolbars that resize the viewport.
   const height = Math.max(innerHeight, visualViewport?.height ?? 0) * 1.15
   const cols = Math.ceil(innerWidth / cell)
   const rows = Math.ceil(height / cell)
@@ -90,7 +82,7 @@ function createWave(x: number, y: number): Wave {
       const reach = (distance * (1 - JITTER) + (BAYER[r % 4][c % 4] / 16) * JITTER) ** CURVE
       lit[i] = reach * COVER
       gone[i] = reach * CLEAR
-      life[i] = COVER - lit[i] + gone[i] // if the page swaps right when covered
+      life[i] = COVER - lit[i] + gone[i]
     }
   const image = canvas.getContext("2d")!.createImageData(cols, rows)
   return { canvas, image, lit, gone, life, clock: 0 }
@@ -98,8 +90,6 @@ function createWave(x: number, y: number): Wave {
 
 const COLOR_BYTES = COLORS.map(rgb)
 
-// A cell shows up when the crater reaches it, cools down through the meteor
-// colors and disappears when the clearing reaches it, uncovering the page
 function draw({ canvas, image, lit, gone, life, clock, clearing }: Wave) {
   const { data } = image
   for (let i = 0; i < lit.length; i++) {
@@ -108,15 +98,12 @@ function draw({ canvas, image, lit, gone, life, clock, clearing }: Wave) {
       data[i * 4 + 3] = 0
       continue
     }
-    // stays on the last violet if the page takes longer to arrive
     data.set(COLOR_BYTES[Math.min(COLORS.length - 1, Math.floor((age / life[i]) * COLORS.length))], i * 4)
     data[i * 4 + 3] = 255
   }
   canvas.getContext("2d")!.putImageData(image, 0, 0)
 }
 
-// Runs the crater's clock (a long linear tween, stopped by removeLayer).
-// Resolves once the screen is covered; removes the layer once cleared.
 function play(w: Wave) {
   return new Promise<void>((covered) => {
     running.push(
@@ -134,9 +121,6 @@ function play(w: Wave) {
   })
 }
 
-// Debris: square pixels thrown up and out of the crater, falling back under
-// gravity and cooling down through the meteor colors. Full-resolution canvas
-// above the wave; fewer pieces on small screens.
 function debris(x: number, y: number) {
   const ratio = Math.min(devicePixelRatio, 2)
   const canvas = document.createElement("canvas")
@@ -148,12 +132,12 @@ function debris(x: number, y: number) {
 
   const GRAVITY = 1800
   const pieces = Array.from({ length: innerWidth < 640 ? 45 : 90 }, () => {
-    const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.7 // mostly upward
+    const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.7
     const speed = 250 + Math.random() * 950
     return {
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed,
-      size: 3 * (1 + Math.floor(Math.random() * 3)), // 3, 6 or 9px, like the meteor's pixels
+      size: 3 * (1 + Math.floor(Math.random() * 3)),
       life: 0.6 + Math.random() * 0.9,
     }
   })
@@ -167,7 +151,6 @@ function debris(x: number, y: number) {
         context.clearRect(0, 0, innerWidth, innerHeight)
         for (const { vx, vy, size, life } of pieces) {
           if (t > life) continue
-          // snapped to a 3px grid so they move like pixels, not smoothly
           const px = Math.round((x + vx * t) / 3) * 3
           const py = Math.round((y + vy * t + (GRAVITY * t * t) / 2) / 3) * 3
           context.fillStyle = COLORS[Math.min(COLORS.length - 1, Math.floor((t / life) * COLORS.length))]
@@ -178,8 +161,7 @@ function debris(x: number, y: number) {
   }
 }
 
-// The page jolts on impact, then settles (the content column only: fixed
-// elements would jump if their ancestor got a transform)
+// NOTE: only the content column shakes: fixed elements would jump if an ancestor got a transform.
 function shake() {
   const column = document.querySelector("main")?.parentElement
   if (!column) return
@@ -196,12 +178,9 @@ async function impact(link: Element) {
   const tx = target.left + target.width / 2
   const ty = target.top + target.height / 2
 
-  // Catches clicks until the about page is in
   layer = box({ inset: "0", zIndex: "100" })
   document.documentElement.append(layer)
 
-  // Flight: a copy of the meteor, from its spot (or above the top-right corner
-  // once scrolled out of view) to the link, turning head first on the way
   const meteor = document.querySelector<HTMLElement>("[data-meteor]")
   if (meteor) {
     let { left, top, width, height } = meteor.getBoundingClientRect()
@@ -220,7 +199,6 @@ async function impact(link: Element) {
     const dx = tx - (left + width * HEAD.x)
     const dy = ty - (top + height * HEAD.y)
     const turn = (Math.atan2(dy, dx) * 180) / Math.PI - HEADING
-    // A slow wind-up, then it speeds up as it falls; longer trips take longer
     await animate(
       flyer,
       { transform: ["none", `translate(${dx}px, ${dy}px) rotate(${turn}deg) scale(0.75)`] },
@@ -229,7 +207,6 @@ async function impact(link: Element) {
     flyer.remove()
   }
 
-  // Impact: the page jolts, debris flies, and the pixel wave covers the screen
   shake()
   wave = createWave(tx, ty)
   const thrown = debris(tx, ty)
@@ -239,8 +216,6 @@ async function impact(link: Element) {
   await play(wave)
 }
 
-// Only a plain click on the link (Cmd/middle-click, back/forward and the
-// language switch never get here). The page loads during the animation.
 document.addEventListener("astro:before-preparation", (event) => {
   const link = event.sourceElement?.closest("[data-meteor-link]")
   if (!link || event.navigationType !== "push" || reduced.matches) return
@@ -255,15 +230,13 @@ document.addEventListener("astro:before-preparation", (event) => {
   }
 })
 
-// The screen is covered: no root crossfade (it would show through the cover,
-// and the project titles' named transitions would draw above it)
+// NOTE: no view transition here: the root crossfade would show through the cover and named transitions would draw above it.
 document.addEventListener("astro:before-swap", (event) => {
   if (!layer) return
   event.viewTransition.ready.catch(() => {})
   event.viewTransition.skipTransition()
 })
 
-// About page in, under the crater: clear it from the impact point outward
 document.addEventListener("astro:page-load", () => {
   if (!layer) return
   if (!wave) return removeLayer()

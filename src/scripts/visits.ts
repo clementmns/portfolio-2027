@@ -13,7 +13,7 @@ const read = (): Visits => {
 
 export function backTarget() {
   const path = location.pathname;
-  const home = path.slice(0, 4); // "/fr/"
+  const home = path.slice(0, 4);
   if (!DETAIL.test(path)) return home;
   const list = read().list;
   return list?.startsWith(home) ? list : home;
