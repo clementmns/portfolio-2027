@@ -197,13 +197,18 @@ const structuredData = {
                         </Link>
                     </IconLink>
                 ),
-                // The address in plain text: mailto: opens nothing for webmail users
+                // The address in plain text: mailto: opens nothing for webmail users.
+                // email_off: Cloudflare leaves it alone (its decoder doesn't rerun after a router swap)
                 email: (
-                    <IconLink icon={MailFilled} size={15}>
-                        <Link href={contact.email}>
-                            {contact.email.replace("mailto:", "")}
-                        </Link>
-                    </IconLink>
+                    <>
+                        <!--email_off-->
+                        <IconLink icon={MailFilled} size={15}>
+                            <Link href={contact.email}>
+                                {contact.email.replace("mailto:", "")}
+                            </Link>
+                        </IconLink>
+                        <!--/email_off-->
+                    </>
                 ),
             })}
         </p>
