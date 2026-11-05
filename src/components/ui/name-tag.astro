@@ -1,0 +1,51 @@
+---
+import { Image } from "astro:assets"
+import me from "@/assets/me.jpg"
+
+interface Props {
+  name: string
+}
+
+const { name } = Astro.props
+---
+
+<span class="name-tag">
+  <span class="slot" aria-hidden="true">
+    <span class="polaroid">
+      <Image src={me} alt="" width={144} class="block aspect-square w-full object-cover" />
+    </span>
+  </span>
+  <span class="relative">{name}</span>
+</span>
+
+<style>
+  @reference "@/styles/global.css";
+
+  @layer components {
+    .name-tag {
+      @apply relative isolate inline-block;
+    }
+    /* NOTE: the slot only clips its bottom edge, so the photo hides behind the text without being cut on the sides. */
+    .slot {
+      @apply pointer-events-none absolute inset-x-0 top-[0.3em] h-0;
+      clip-path: inset(-200px -200px 0 -200px);
+    }
+    .polaroid {
+      @apply absolute top-0 left-1/2 block w-[72px] rounded-[2px] bg-[#fbfaf6] px-1 pt-1 pb-3.5 dark:bg-[#e6e4de];
+      box-shadow: var(--raised);
+      translate: -50% 20px;
+      transition:
+        translate 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+        rotate 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .name-tag:hover .polaroid {
+      translate: -50% -98px;
+      rotate: -6deg;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .polaroid {
+        transition: none;
+      }
+    }
+  }
+</style>

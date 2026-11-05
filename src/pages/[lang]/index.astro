@@ -11,6 +11,7 @@ import AboutLink from "@/components/ui/about-link.astro";
 import ExperienceList from "@/components/ui/experience-list.astro";
 import IconLink from "@/components/ui/icon-link.astro";
 import Meteor from "@/components/ui/meteor.astro";
+import NameTag from "@/components/ui/name-tag.astro";
 import PreviewLink from "@/components/ui/preview-link.astro";
 import ProjectList from "@/components/ui/project-list.astro";
 import cesiLogo from "@/assets/previews/cesi-logo.png";
@@ -85,7 +86,7 @@ const structuredData = {
         <div data-meteor class="pointer-events-none absolute -top-5 right-0 size-16 lg:-top-9 lg:size-24">
             <Meteor />
         </div>
-        <h1 class="m-0 text-[16px] font-medium text-ink">{t("title")}</h1>
+        <h1 class="m-0 text-[16px] font-medium text-ink"><NameTag name={t("title")} /></h1>
         <p class="mt-[3px] mb-0 text-muted">{t("headline")}</p>
     </div>
 
