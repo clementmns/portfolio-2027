@@ -3,7 +3,7 @@ import { animate } from "motion/mini"
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)")
 // NOTE: HEAD and HEADING follow the meteor drawn in meteor.astro.
-const HEAD = { x: 10 / 32, y: 22 / 32 }
+export const HEAD = { x: 10 / 32, y: 22 / 32 }
 const HEADING = 135
 const BAYER = [
   [0, 8, 2, 10],
@@ -11,7 +11,7 @@ const BAYER = [
   [3, 11, 1, 9],
   [15, 7, 13, 5],
 ]
-const COLORS = ["#fff4cf", "#ffd166", "#ff9f43", "#ff6b6b", "#c56cf0", "#7c5cff"]
+export const COLORS = ["#fff4cf", "#ffd166", "#ff9f43", "#ff6b6b", "#c56cf0", "#7c5cff"]
 const JITTER = 0.2
 const CURVE = 1.6
 const COVER = 0.6
@@ -162,7 +162,7 @@ function debris(x: number, y: number) {
 }
 
 // NOTE: only the content column shakes: fixed elements would jump if an ancestor got a transform.
-function shake() {
+export function shake() {
   const column = document.querySelector("main")?.parentElement
   if (!column) return
   const offsets = [10, -8, 6, -4, 2, 0]
